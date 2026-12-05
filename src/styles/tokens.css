@@ -1,0 +1,101 @@
+/*
+ * Design tokens — PLACEHOLDER VALUES.
+ *
+ * Names mirror the Figma variable collections; values are stand-ins until
+ * the real ones are synced from Figma. Don't hand-tune them.
+ *
+ * Tokens are declared in `@theme static`, which makes them Tailwind theme
+ * values (bg-bg, text-fg-muted, rounded-md, text-lg, ease-out, p-4 …) AND
+ * always emits them as custom properties on :root, so plain CSS, inline
+ * styles and Motion can read them too. Tailwind's default color, radius,
+ * font, text and easing scales are cleared so only tokens are available.
+ */
+
+@theme static {
+  /* Color — semantic roles, not palette steps */
+  --color-*: initial;
+  --color-bg: oklch(100% 0 0);
+  --color-surface: oklch(97% 0 0);
+  --color-fg: oklch(20% 0 0);
+  --color-fg-muted: oklch(45% 0 0);
+  --color-border: oklch(90% 0 0);
+  --color-accent: oklch(55% 0.2 260);
+  --color-accent-fg: oklch(100% 0 0);
+  --color-focus: oklch(55% 0.2 260);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Space — 4px base; Tailwind derives p-1, gap-4, mt-8 … from this */
+  --spacing: 0.25rem;
+
+  /* Radius */
+  --radius-*: initial;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --radius-full: 9999px;
+
+  /* Type */
+  --font-*: initial;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --text-*: initial;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.75rem;
+  --text-xl--line-height: 2.25rem;
+  --text-2xl: 2.5rem;
+  --text-2xl--line-height: 3rem;
+
+  /* Layout widths (max-w-measure, max-w-page) */
+  --container-measure: 65ch;
+  --container-page: 72rem;
+
+  /* Motion — easings */
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/*
+ * Motion — durations. Tailwind has no duration namespace, so these are plain
+ * custom properties: use `duration-(--duration-fast)` in classes.
+ */
+:root {
+  --duration-instant: 100ms;
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: oklch(15% 0 0);
+    --color-surface: oklch(20% 0 0);
+    --color-fg: oklch(95% 0 0);
+    --color-fg-muted: oklch(70% 0 0);
+    --color-border: oklch(30% 0 0);
+    --color-accent: oklch(70% 0.15 260);
+    --color-accent-fg: oklch(15% 0 0);
+    --color-focus: oklch(70% 0.15 260);
+  }
+}
+
+/*
+ * Reduced motion: collapse durations so anything reading the tokens becomes
+ * instant. JS-driven animation must also check useReducedMotion()
+ * (see src/lib/motion.ts) — this only covers token-driven transitions.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0ms;
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
