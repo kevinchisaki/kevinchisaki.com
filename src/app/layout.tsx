@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { MotionProvider } from "@/components/site/motion-provider";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
+import { SkipLink } from "@/components/site/skip-link";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,9 +28,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body className="flex min-h-dvh flex-col">
+        <SkipLink />
         <SiteHeader />
-        <main id="main" className="mx-auto w-full max-w-page flex-1 px-6 py-12">
-          {children}
+        {/* tabIndex lets the skip link move focus here in every browser. */}
+        <main
+          id="main"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-page flex-1 px-6 py-12 outline-none"
+        >
+          <MotionProvider>{children}</MotionProvider>
         </main>
         <SiteFooter />
       </body>
