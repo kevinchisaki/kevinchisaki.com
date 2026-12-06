@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { DevFeedback } from "@/components/site/dev-feedback";
+import { DevTuning } from "@/components/site/dev-tuning";
 import { MotionProvider } from "@/components/site/motion-provider";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -37,7 +38,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           tabIndex={-1}
           className="mx-auto w-full max-w-page flex-1 px-6 py-12 outline-none"
         >
-          <MotionProvider>{children}</MotionProvider>
+          <MotionProvider>
+            {children}
+            <DevTuning />
+          </MotionProvider>
         </main>
         <SiteFooter />
         <DevFeedback />
