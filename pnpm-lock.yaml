@@ -241,8 +241,8 @@ importers:
         specifier: ^3.1.2
         version: 3.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       dialkit:
-        specifier: ^2.3.0
-        version: 2.3.0(motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))
+        specifier: ^3.0.1
+        version: 3.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))
       eslint:
         specifier: ^10
         version: 10.16.0(jiti@2.7.0)
@@ -1499,13 +1499,11 @@ packages:
   devlop@1.1.0:
     resolution: {integrity: sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==}
 
-  dialkit@2.3.0:
-    resolution: {integrity: sha512-Df+Lxgk/AB6whfwyaHjynBPBfYx/s+JaxDD6g0oQuwl9gPLyVjWcb/T6tMzFFEvuopOAMmnv20DtjDD491LubA==}
+  dialkit@3.0.1:
+    resolution: {integrity: sha512-8SI/3C00eBHDQ6n6xLBGB56+BU45bB2Cr1qIY3tqvLpHqVt/y5Ra7AgPegJozRmunMDoRb0/6DhhKptZQZgl1A==}
     hasBin: true
     peerDependencies:
       lit: '>=3.0.0'
-      motion: '>=11.0.0'
-      motion-v: '>=2.0.0'
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
       solid-js: '>=1.6.0'
@@ -1514,10 +1512,6 @@ packages:
       vue: '>=3.3.0'
     peerDependenciesMeta:
       lit:
-        optional: true
-      motion:
-        optional: true
-      motion-v:
         optional: true
       react:
         optional: true
@@ -4181,9 +4175,8 @@ snapshots:
     dependencies:
       dequal: 2.0.3
 
-  dialkit@2.3.0(motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0)):
+  dialkit@3.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0)):
     optionalDependencies:
-      motion: 14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       vite: 8.4.4(@types/node@22.20.8)(jiti@2.7.0)
