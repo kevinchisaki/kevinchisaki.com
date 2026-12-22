@@ -32,9 +32,10 @@ type Backend = {
 const getBackend = cache((): Backend | null => {
   const redis = redisFromEnv();
   const secret = process.env.ACCESS_COOKIE_SECRET;
-  if (!redis || !secret) {
+  const secretOk = !!secret && new TextEncoder().encode(secret).byteLength >= 32;
+  if (!redis || !secretOk) {
     console.error(
-      "[access] Gated access is off: set ACCESS_COOKIE_SECRET and the Upstash Redis env vars (see .env.example).",
+      "[access] Gated access is off: set ACCESS_COOKIE_SECRET (32+ bytes) and the Upstash Redis env vars (see .env.example).",
     );
     return null;
   }
@@ -61,7 +62,13 @@ export const getAccess = cache(async (): Promise<CodeRecord | null> => {
   if (!backend) return null;
   // Expiry compares against the current time, which must be request time.
   await io();
-  return resolveAccess(token, backend.secret, (id) => backend.store.getById(id));
+  try {
+    return await resolveAccess(token, backend.secret, (id) => backend.store.getById(id));
+  } catch (error) {
+    // A Redis outage locks gated bodies instead of breaking the page.
+    console.error("[access] Could not check access", error);
+    return null;
+  }
 });
 
 /** Whether this request may see the gated body of a project. */
@@ -83,15 +90,20 @@ export async function redeemCode(input: string): Promise<RedeemResult> {
   const backend = getBackend();
   if (!backend) return { ok: false, reason: "unavailable" };
 
-  const { success } = await backend.limiter.limit(await clientIp());
-  if (!success) return { ok: false, reason: "rate-limited" };
+  try {
+    const { success } = await backend.limiter.limit(await clientIp());
+    if (!success) return { ok: false, reason: "rate-limited" };
 
-  const record = input ? await backend.store.getByHash(hashCode(input)) : null;
-  if (!record || !isActive(record)) return { ok: false, reason: "invalid" };
+    const record = input ? await backend.store.getByHash(hashCode(input)) : null;
+    if (!record || !isActive(record)) return { ok: false, reason: "invalid" };
 
-  const expires = new Date(record.expiresAt);
-  const token = await signSession(record.id, expires, backend.secret);
-  return { ok: true, record, token, expires };
+    const expires = new Date(record.expiresAt);
+    const token = await signSession(record.id, expires, backend.secret);
+    return { ok: true, record, token, expires };
+  } catch (error) {
+    console.error("[access] Could not check code", error);
+    return { ok: false, reason: "unavailable" };
+  }
 }
 
 /** Cookie settings for the access token: expires with the code. */
