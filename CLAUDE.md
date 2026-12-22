@@ -6,7 +6,8 @@ hiring manager is reading the source (they will be — this repo is public).
 
 ## Sections
 - **Work** — case studies. Most are under NDA: each gets a public "front door"
-  (teaser, role, outcomes, Request access) and a gated body only approved viewers see.
+  (teaser, role, outcomes, "Have a code?") and a gated body only viewers with a
+  valid access code see.
 - **Craft** — the playground: small interactive design-engineering experiments.
 - **About** — bio, contact, links.
 - **Writing** — later. MDX setup should make it a new folder, not a refactor.
@@ -20,7 +21,9 @@ hiring manager is reading the source (they will be — this repo is public).
 - UI SDK (Vercel Labs, beta) ONLY inside `src/app/craft/**` experiments
 - Motion for animation
 - MDX for content (`content/`)
-- Clerk (Waitlist mode) for gated access — not set up yet
+- Gated access: per-company access codes, stored hashed in Upstash Redis (Vercel
+  Marketplace); signed `jose` cookie; `@upstash/ratelimit` on attempts
+- Vitest for unit tests (`pnpm test`)
 - Hosting: Vercel (preview deploy per branch)
 
 ## Structure
@@ -28,20 +31,37 @@ hiring manager is reading the source (they will be — this repo is public).
 src/app/            routes (work, craft, about)
 src/components/     shared UI (ui/ = primitives, site/ = layout pieces)
 src/styles/         tokens.css, globals
-src/lib/            helpers (content loading, access checks)
+src/lib/            helpers (content loading, gated content)
+src/lib/access/     access codes: hashing, cookie, Redis store, getAccess/canView
+src/app/unlock/     resume links: /unlock?key=<code>&next=/work/<slug>
+scripts/code.mts    admin CLI: pnpm code:create | code:list | code:revoke | code:views
 content/work/       PUBLIC front-door MDX only
 content/craft/      notes for each playground experiment
 content/gated/      gitignored locally; production source is a private repo/storage
 ```
 
+## Gated access model
+- Kevin creates one code per company (`pnpm code:create "Acme" --projects a,b --days 60`).
+  Each code has a company, the project slugs it unlocks (or "all"), an expiry and
+  a created date. Codes are stored only as SHA-256 hashes; the plain code is shown once.
+- Employers unlock with the resume link (`/unlock?key=...&next=/work/<slug>`) or the
+  "Have a code?" form on a gated front door. A valid code sets a signed, httpOnly,
+  secure, sameSite=lax cookie (HS256, `ACCESS_COOKIE_SECRET`) that expires with the code.
+- `getAccess()` verifies the cookie AND re-reads the code from Redis on every
+  request, so `pnpm code:revoke` and expiry take effect immediately.
+- Each gated render for a valid session logs a view (deduped per code, project, day).
+
 ## Hard rules: gated / NDA content
 1. Never commit gated case-study content, images, or client names that are
    under NDA to this repo. `content/gated/` is gitignored for a reason.
-2. Gated content is rendered only in Server Components, after an access check.
+   Never commit or log plain access codes, `.env.local`, or real secrets.
+2. Gated content is rendered only in Server Components, after `canView(slug)`.
    Never put it in `public/`, a client component, or a static import a client bundle can reach.
-3. Check access in the page/data layer, not only in `proxy.ts`.
+3. Check access in the page/data layer (`getAccess`/`canView`), never only in `proxy.ts`.
 4. Gated images go through an access-checked route handler or short-lived signed URLs.
-5. Gated pages are `noindex`.
+5. Gated pages are `noindex` and send `Referrer-Policy: same-origin`.
+6. Code errors never say why a code failed (invalid, expired, revoked and
+   "wrong project" share one message), and attempts stay rate-limited per IP.
 If a task would break any of these, stop and ask.
 
 ## Design & code rules
@@ -59,7 +79,8 @@ If a task would break any of these, stop and ask.
   Resolve each annotation with a one-line summary of what changed.
 - Work on a branch per feature; Kevin reviews diffs in his editor and merges after
   checking the Vercel preview.
-- Before every commit: `pnpm lint && pnpm build` must pass.
+- Before every commit: `pnpm lint && pnpm build` must pass (and `pnpm test` when
+  `src/lib/access` changes).
 - Commits: small, conventional (`feat:`, `fix:`, `style:`, `chore:`, `docs:`),
   written so the public history reads well.
 - Use the Next.js DevTools MCP to check errors and routes instead of guessing.
