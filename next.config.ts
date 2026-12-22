@@ -6,6 +6,15 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Let .md/.mdx files act as routes or imports alongside TS/JS.
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
+  // Case studies and resume links never leak their URL (which can carry an
+  // access key) to other sites.
+  async headers() {
+    const referrer = [{ key: "Referrer-Policy", value: "same-origin" }];
+    return [
+      { source: "/work/:slug", headers: referrer },
+      { source: "/unlock", headers: referrer },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {
