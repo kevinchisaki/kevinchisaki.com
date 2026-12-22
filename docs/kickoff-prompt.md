@@ -15,7 +15,7 @@ Read CLAUDE.md first. Then, on a branch called `setup/foundation`:
 5. Add a reduced-motion helper and a skip-to-content link.
 6. Run `pnpm lint && pnpm build`, fix anything, then commit in small conventional commits.
 
-Do NOT set up Clerk yet. Summarize what you did and anything you were unsure about.
+Summarize what you did and anything you were unsure about.
 
 ## MCP servers still to add (ask Kevin, then follow each tool's own docs)
 - Agentation (`npm install agentation -D` + its MCP server)
