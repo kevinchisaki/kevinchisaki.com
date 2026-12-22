@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
+import { Suspense } from "react";
+import { LockedSection } from "@/components/access/locked-section";
+import { getAccess, logView } from "@/lib/access/access";
+import { unlocksProject } from "@/lib/access/codes";
+import { isUnlockMessageKey, UNLOCK_MESSAGES } from "@/lib/access/messages";
 import { getEntry, getSlugs } from "@/lib/content";
+import { getGatedContent } from "@/lib/gated-content";
 
 export async function generateStaticParams() {
   const slugs = await getSlugs("work");
@@ -13,16 +20,22 @@ export async function generateMetadata({
   const { slug } = await params;
   const entry = await getEntry("work", slug);
   if (!entry) return {};
-  return { title: entry.meta.title, description: entry.meta.summary };
+  return {
+    title: entry.meta.title,
+    description: entry.meta.summary,
+    // Gated projects stay out of search entirely, front door included.
+    ...(entry.meta.gated && { robots: { index: false, follow: false } }),
+  };
 }
 
 /**
- * Public front door for a case study: teaser, role, outcomes and (later)
- * Request access. The gated body will render below in a separate Server
- * Component, after an access check — never from this repo's content.
+ * A case study: the public front door (prerendered from content/work) and,
+ * for gated projects, a body that only renders after a server-side access
+ * check at request time.
  */
 export default async function WorkEntryPage({
   params,
+  searchParams,
 }: PageProps<"/work/[slug]">) {
   const { slug } = await params;
   const entry = await getEntry("work", slug);
@@ -44,6 +57,10 @@ export default async function WorkEntryPage({
         <dd>{meta.year}</dd>
       </dl>
 
+      <div className="flex flex-col gap-4">
+        <Content />
+      </div>
+
       {meta.outcomes.length > 0 && (
         <section aria-labelledby="outcomes" className="flex flex-col gap-2">
           <h2 id="outcomes" className="text-lg font-medium">
@@ -57,9 +74,51 @@ export default async function WorkEntryPage({
         </section>
       )}
 
-      <div className="flex flex-col gap-4">
-        <Content />
-      </div>
+      {meta.gated && (
+        // Reading the access cookie happens at request time; the rest of the
+        // page stays prerendered.
+        <Suspense fallback={<div aria-hidden className="min-h-48" />}>
+          <GatedBody slug={slug} searchParams={searchParams} />
+        </Suspense>
+      )}
     </article>
+  );
+}
+
+async function GatedBody({
+  slug,
+  searchParams,
+}: {
+  slug: string;
+  searchParams: PageProps<"/work/[slug]">["searchParams"];
+}) {
+  const access = await getAccess();
+
+  if (!access || !unlocksProject(access, slug)) {
+    const { unlock } = await searchParams;
+    const initialError = isUnlockMessageKey(unlock) ? UNLOCK_MESSAGES[unlock] : undefined;
+    return <LockedSection slug={slug} initialError={initialError} />;
+  }
+
+  after(() => logView(access, slug));
+
+  const Body = await getGatedContent(slug);
+  if (!Body) {
+    return (
+      <section aria-labelledby="gated-heading" className="flex flex-col gap-2">
+        <h2 id="gated-heading" className="text-lg font-medium">
+          Full case study
+        </h2>
+        <p className="text-fg-muted">
+          You have access. The full write-up for this project is on its way.
+        </p>
+      </section>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Body />
+    </div>
   );
 }

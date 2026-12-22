@@ -1,6 +1,7 @@
 import "server-only";
 
 import { Ratelimit } from "@upstash/ratelimit";
+import { io } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { hashCode, isActive, unlocksProject, type CodeRecord } from "./codes.ts";
@@ -58,6 +59,8 @@ export const getAccess = cache(async (): Promise<CodeRecord | null> => {
   if (!token) return null;
   const backend = getBackend();
   if (!backend) return null;
+  // Expiry compares against the current time, which must be request time.
+  await io();
   return resolveAccess(token, backend.secret, (id) => backend.store.getById(id));
 });
 
