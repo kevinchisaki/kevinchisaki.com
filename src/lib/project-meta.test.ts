@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { byOrder, parseWorkMeta } from "./project-meta";
+import { parseWorkMeta, toTimeline } from "./project-meta";
 
 const valid = {
   title: "Example",
@@ -7,7 +7,7 @@ const valid = {
   badge: "2026",
   kind: "case-study",
   theme: "dark",
-  order: 1,
+  position: 1,
   gated: true,
 };
 
@@ -17,9 +17,9 @@ describe("parseWorkMeta", () => {
   });
 
   it("names the file and every bad field", () => {
-    const broken = { ...valid, theme: "blue", order: "1" };
+    const broken = { ...valid, theme: "blue", position: "1" };
     expect(() => parseWorkMeta("example", broken)).toThrow(
-      "content/work/example.mdx: missing or invalid theme, order",
+      "content/work/example.mdx: missing or invalid theme, position",
     );
   });
 
@@ -34,9 +34,25 @@ describe("parseWorkMeta", () => {
   });
 });
 
-describe("byOrder", () => {
-  it("sorts by position, not by name or date", () => {
-    const cards = [{ order: 7 }, { order: 1 }, { order: 3 }];
-    expect(cards.sort(byOrder).map((card) => card.order)).toEqual([1, 3, 7]);
+describe("toTimeline", () => {
+  it("sorts from past work to side quests", () => {
+    const cards = [
+      { slug: "play", position: 1 },
+      { slug: "oldest", position: -2 },
+      { slug: "current", position: 0 },
+    ];
+    expect(toTimeline(cards).map((card) => card.slug)).toEqual([
+      "oldest",
+      "current",
+      "play",
+    ]);
+  });
+
+  it("rejects two cards in the same place", () => {
+    const cards = [
+      { slug: "a", position: 0 },
+      { slug: "b", position: 0 },
+    ];
+    expect(() => toTimeline(cards)).toThrow("a and b both have position 0");
   });
 });

@@ -8,8 +8,11 @@ export type WorkMeta = {
   kind: "case-study" | "side-quest";
   /** Card text color, picked to read on the project's artwork. */
   theme: CardTheme;
-  /** Position in the carousel, from 1. */
-  order: number;
+  /**
+   * Place on the carousel's timeline. 0 is focused on load, past work counts
+   * down to the left and side quests count up to the right.
+   */
+  position: number;
   /** True when the case study has an access-checked body. */
   gated: boolean;
   role?: string;
@@ -28,7 +31,7 @@ export type ProjectCardData = {
   badge?: string;
   kind: WorkMeta["kind"] | "craft";
   theme: CardTheme;
-  order: number;
+  position: number;
 };
 
 const isText = (value: unknown) => typeof value === "string" && value !== "";
@@ -43,7 +46,7 @@ const REQUIRED: Record<string, (value: unknown) => boolean> = {
   badge: isText,
   kind: oneOf("case-study", "side-quest"),
   theme: oneOf("light", "dark"),
-  order: Number.isInteger,
+  position: Number.isInteger,
   gated: (value) => typeof value === "boolean",
 };
 
@@ -64,7 +67,20 @@ export function parseWorkMeta(slug: string, metadata: unknown): WorkMeta {
   return metadata as WorkMeta;
 }
 
-/** Carousel order. */
-export function byOrder(a: { order: number }, b: { order: number }): number {
-  return a.order - b.order;
+type Positioned = { slug: string; position: number };
+
+/** Cards from left to right. Throws if two share a place on the timeline. */
+export function toTimeline<Card extends Positioned>(
+  cards: readonly Card[],
+): Card[] {
+  const sorted = cards.toSorted((a, b) => a.position - b.position);
+  sorted.forEach((card, index) => {
+    const next = sorted[index + 1];
+    if (next?.position === card.position) {
+      throw new Error(
+        `${card.slug} and ${next.slug} both have position ${card.position}`,
+      );
+    }
+  });
+  return sorted;
 }

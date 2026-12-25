@@ -12,7 +12,9 @@ import { FpsReadout } from "./fps-readout";
  */
 export function CardFocusDemo({ cards }: { cards: ProjectCardData[] }) {
   const listRef = useRef<HTMLUListElement>(null);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() =>
+    cards.findIndex((card) => card.position === 0),
+  );
 
   function step(offset: number) {
     const next = (index + offset + cards.length) % cards.length;
