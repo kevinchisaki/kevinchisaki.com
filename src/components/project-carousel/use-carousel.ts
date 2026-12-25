@@ -1,0 +1,103 @@
+"use client";
+
+import {
+  animate,
+  type PanInfo,
+  useMotionValue,
+  useReducedMotion,
+} from "motion/react";
+import { type RefObject, useEffect, useEffectEvent, useRef, useState } from "react";
+import { carouselSpring } from "@/config/motion";
+import { CARD_STEP, nearestPosition, snapSwipe, toIndex } from "./ring";
+import { createWheelSwipe } from "./wheel-swipe";
+
+type CarouselOptions = {
+  count: number;
+  /** Index focused on load. */
+  start: number;
+  /** False while the cards aren't on the ring; every input is ignored. */
+  active: boolean;
+  /** Listens for sideways trackpad scrolling. */
+  stageRef: RefObject<HTMLElement | null>;
+};
+
+/**
+ * The carousel's position and everything that moves it. All motion runs on
+ * one value, so a new input takes over mid-flight and keeps the speed.
+ */
+export function useCarousel({ count, start, active, stageRef }: CarouselOptions) {
+  const reducedMotion = useReducedMotion();
+  const position = useMotionValue(start);
+  // Where it is heading. A ref, because inputs can outpace renders.
+  const target = useRef(start);
+  const pan = useRef({ start: 0, origin: 0 });
+  const [focused, setFocused] = useState(start);
+  /** The last card a visitor moved to; null until they do. */
+  const [announced, setAnnounced] = useState<number | null>(null);
+
+  const moveTo = (next: number) => {
+    target.current = next;
+    const index = toIndex(next, count);
+    setFocused(index);
+    setAnnounced(index);
+    if (reducedMotion) position.jump(next);
+    else animate(position, next, carouselSpring);
+    return index;
+  };
+
+  const step = (by: number) => moveTo(target.current + by);
+
+  const focusCard = (index: number) => {
+    if (index === toIndex(target.current, count)) return;
+    moveTo(nearestPosition(target.current, index, count));
+  };
+
+  const onWheelStep = useEffectEvent((by: number) => {
+    step(by);
+  });
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || !active) return;
+    const detect = createWheelSwipe();
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      // Also keeps the browser from swiping back a page.
+      event.preventDefault();
+      const by = detect({ deltaX: event.deltaX, time: event.timeStamp });
+      if (by !== 0) onWheelStep(by);
+    };
+    stage.addEventListener("wheel", onWheel, { passive: false });
+    return () => stage.removeEventListener("wheel", onWheel);
+  }, [active, stageRef]);
+
+  const panHandlers = {
+    onPanStart: () => {
+      position.stop();
+      pan.current = { start: position.get(), origin: target.current };
+    },
+    onPan: (_: PointerEvent, { offset }: PanInfo) => {
+      const next = pan.current.start - offset.x / CARD_STEP;
+      position.set(next);
+      setFocused(toIndex(next, count));
+    },
+    onPanEnd: (_: PointerEvent, { velocity }: PanInfo) => {
+      moveTo(
+        snapSwipe({
+          origin: pan.current.origin,
+          position: position.get(),
+          speed: -velocity.x / CARD_STEP,
+        }),
+      );
+    },
+  };
+
+  return {
+    position,
+    focused,
+    announced,
+    step,
+    focusCard,
+    panHandlers: active ? panHandlers : undefined,
+  };
+}

@@ -1,0 +1,92 @@
+"use client";
+
+import { motion, type MotionValue, type Transition, useTransform } from "motion/react";
+import type { FocusEvent, MouseEvent } from "react";
+import { ProjectCard } from "@/components/project-card/project-card";
+import { cardScaleSpring } from "@/config/motion";
+import type { ProjectCardData } from "@/lib/project-meta";
+import { fadeAtSeam, placeOnArc, wrapOffset } from "./ring";
+import type { ProjectView } from "./use-view-preference";
+
+/** The focused card is 316px wide in Paper; the rest are 282px. */
+const FOCUSED_SCALE = 316 / 282;
+
+type CarouselCardProps = {
+  card: ProjectCardData;
+  index: number;
+  count: number;
+  focused: boolean;
+  view: ProjectView;
+  position: MotionValue<number>;
+  /** 1 while cards sit on the arc, 0 in the grid. */
+  spread: MotionValue<number>;
+  switchTransition: Transition;
+  /** Set while side cards should come to the center instead of opening. */
+  onSelect?: () => void;
+};
+
+/**
+ * One card in either view. The outer element sits at the arc's center or in a
+ * grid cell and flies between them; the inner one adds the card's own place on
+ * the arc. The card itself never remounts, so its shader keeps running.
+ */
+export function CarouselCard({
+  card,
+  index,
+  count,
+  focused,
+  view,
+  position,
+  spread,
+  switchTransition,
+  onSelect,
+}: CarouselCardProps) {
+  const offset = useTransform(() => wrapOffset(index - position.get(), count));
+  const x = useTransform(() => placeOnArc(offset.get()).x * spread.get());
+  const y = useTransform(() => placeOnArc(offset.get()).y * spread.get());
+  const opacity = useTransform(
+    () => 1 - (1 - fadeAtSeam(offset.get(), count)) * spread.get(),
+  );
+
+  const handleClick = (event: MouseEvent) => {
+    const opensElsewhere =
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+    if (!onSelect || focused || opensElsewhere) return;
+    event.preventDefault();
+    onSelect();
+  };
+
+  // Tabbing to a card brings it into view. Pointer focus waits for the click.
+  const handleFocus = (event: FocusEvent) => {
+    if (event.target.matches(":focus-visible")) onSelect?.();
+  };
+
+  return (
+    <motion.div
+      layout="position"
+      layoutDependency={view}
+      transition={{ layout: switchTransition }}
+      role="group"
+      aria-roledescription="slide"
+      aria-label={`${index + 1} of ${count}`}
+      onClickCapture={handleClick}
+      onFocus={handleFocus}
+      // Centers the resting card in a stage as tall as the focused one. All
+      // seven boxes overlap there, so only the cards inside take the pointer.
+      className={
+        view === "stack" ? "pointer-events-none md:absolute md:top-6 md:left-1/2 md:-ml-35.25" : ""
+      }
+    >
+      <motion.div
+        initial={false}
+        animate={{ scale: focused && view === "stack" ? FOCUSED_SCALE : 1 }}
+        transition={cardScaleSpring}
+        style={{ x, y, opacity }}
+        // Small screens list the cards, before and after hydration.
+        className="pointer-events-auto max-md:transform-none! max-md:opacity-100!"
+      >
+        <ProjectCard card={card} focused={focused} />
+      </motion.div>
+    </motion.div>
+  );
+}

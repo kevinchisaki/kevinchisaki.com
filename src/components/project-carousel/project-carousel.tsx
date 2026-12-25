@@ -1,0 +1,157 @@
+"use client";
+
+import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
+import {
+  type KeyboardEvent,
+  type MouseEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { CarouselControls } from "@/components/ui/carousel-controls";
+import { GridIcon, StackIcon } from "@/components/ui/icons";
+import { PageNavToggle } from "@/components/ui/page-nav-toggle";
+import { viewSwitchSpring } from "@/config/motion";
+import type { ProjectCardData } from "@/lib/project-meta";
+import { useMediaQuery } from "@/lib/use-media-query";
+import { CarouselCard } from "./carousel-card";
+import { useCarousel } from "./use-carousel";
+import { type ProjectView, useViewPreference } from "./use-view-preference";
+
+const VIEWS = [
+  { value: "stack", label: "Stack", icon: <StackIcon /> },
+  { value: "grid", label: "Grid", icon: <GridIcon /> },
+] as const;
+
+const INSTANT = { duration: 0 };
+
+/**
+ * Every project as a looping carousel or a grid. `cards` run from left to
+ * right on the timeline, and the one at position 0 starts in the center.
+ */
+export function ProjectCarousel({ cards }: { cards: ProjectCardData[] }) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const dragged = useRef(false);
+  const reducedMotion = useReducedMotion();
+  // Matches Tailwind's md. Below it, CSS stacks the cards in a plain list.
+  const hasRoom = useMediaQuery("(min-width: 48rem)");
+  const [view, setView] = useViewPreference();
+  const inStack = view === "stack";
+  const active = inStack && hasRoom;
+
+  const { position, focused, announced, step, focusCard, panHandlers } =
+    useCarousel({
+      count: cards.length,
+      start: cards.findIndex((card) => card.position === 0),
+      active,
+      stageRef,
+    });
+
+  // A saved view appears in place; only switching by hand is animated.
+  const [hasSwitched, setHasSwitched] = useState(false);
+  const switchTransition =
+    hasSwitched && !reducedMotion ? viewSwitchSpring : INSTANT;
+  const spread = useMotionValue(inStack ? 1 : 0);
+  useLayoutEffect(() => {
+    const controls = animate(spread, inStack ? 1 : 0, switchTransition);
+    return () => controls.stop();
+  }, [inStack, spread, switchTransition]);
+
+  const switchView = (next: ProjectView) => {
+    setHasSwitched(true);
+    setView(next);
+  };
+
+  const handleArrows = (event: KeyboardEvent) => {
+    if (!active || event.metaKey || event.ctrlKey || event.altKey) return;
+    const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!by) return;
+    event.preventDefault();
+    const next = step(by);
+    // Focus on a card follows the center; on a button it stays put.
+    if (stageRef.current?.contains(document.activeElement)) {
+      stageRef.current
+        .querySelectorAll("a")
+        [next]?.focus({ preventScroll: true });
+    }
+  };
+
+  // Letting go of a drag also clicks the card under the pointer.
+  const swallowDragClick = (event: MouseEvent) => {
+    if (!dragged.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
+  return (
+    <section
+      aria-roledescription="carousel"
+      aria-label="Projects"
+      className="flex flex-col gap-13.5 overflow-x-clip"
+    >
+      <div
+        onKeyDown={handleArrows}
+        onPointerDownCapture={() => {
+          dragged.current = false;
+        }}
+        onClickCapture={swallowDragClick}
+        // The browser's own link dragging would cut a swipe short.
+        onDragStart={(event) => event.preventDefault()}
+      >
+        <motion.div
+          ref={stageRef}
+          {...panHandlers}
+          onPanStart={() => {
+            dragged.current = true;
+            panHandlers?.onPanStart();
+          }}
+          className={`flex flex-col items-center gap-8 ${
+            inStack
+              ? "md:relative md:block md:h-110.5 md:touch-pan-y md:select-none"
+              : "md:grid md:grid-cols-[repeat(2,auto)] md:justify-center lg:grid-cols-[repeat(3,auto)] xl:grid-cols-[repeat(4,auto)]"
+          }`}
+        >
+          {cards.map((card, index) => (
+            <CarouselCard
+              key={card.slug}
+              card={card}
+              index={index}
+              count={cards.length}
+              focused={index === focused}
+              view={view}
+              position={position}
+              spread={spread}
+              switchTransition={switchTransition}
+              onSelect={active ? () => focusCard(index) : undefined}
+            />
+          ))}
+        </motion.div>
+      </div>
+
+      {/* As wide as the focused card. In the taller grid it stays in reach. */}
+      <div
+        className={`z-10 mx-auto flex w-79 items-center justify-between max-md:hidden ${
+          inStack ? "" : "sticky bottom-6"
+        }`}
+      >
+        <div className="rounded-full bg-background">
+          <PageNavToggle
+            variant="icon"
+            label="View"
+            items={VIEWS}
+            value={view}
+            onValueChange={switchView}
+          />
+        </div>
+        <div onKeyDown={handleArrows} className={inStack ? "" : "invisible"}>
+          <CarouselControls onPrevious={() => step(-1)} onNext={() => step(1)} />
+        </div>
+      </div>
+
+      <p role="status" className="sr-only">
+        {announced !== null &&
+          `${cards[announced].title}, ${announced + 1} of ${cards.length}`}
+      </p>
+    </section>
+  );
+}
