@@ -11,7 +11,7 @@ import type { Transition } from "motion/react";
 /** Moving the carousel: buttons, arrow keys, clicks and swipes. */
 export const carouselSpring = {
   type: "spring",
-  visualDuration: 0.35,
+  visualDuration: 0.25,
   bounce: 0.25,
 } as const satisfies Transition;
 
@@ -25,8 +25,8 @@ export const cardScaleSpring = {
 /** Cards flying between the carousel and the grid. */
 export const viewSwitchSpring = {
   type: "spring",
-  visualDuration: 0.45,
-  bounce: 0.2,
+  visualDuration: 0.35,
+  bounce: 0.15,
 } as const satisfies Transition;
 
 /** PageNavToggle's pill. No overshoot: it would poke out of its track. */
