@@ -18,10 +18,15 @@ export const metadata: Metadata = {
 const TYPE_SAMPLES: Record<string, { className: string; sample: string; use: string }> = {
   display: { className: "text-display", sample: "Kevin Chisaki", use: "The name" },
   title: { className: "text-title", sample: "RecovryAI", use: "Card and section titles" },
+  intro: {
+    className: "text-intro text-fg-muted",
+    sample: "Obsessed about building accessible tools",
+    use: "The home page intro",
+  },
   lead: {
     className: "text-lead text-fg-muted",
     sample: "I'm a Design Engineer who sweats the details.",
-    use: "Intro and summaries",
+    use: "Summaries and highlights",
   },
   body: {
     className: "text-body",

@@ -22,11 +22,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-dvh flex-col">
         <SkipLink />
         <SiteHeader />
-        {/* tabIndex lets the skip link move focus here in every browser. */}
+        {/* Pages sit in the middle column; one can span all three to bleed.
+            tabIndex lets the skip link move focus here in every browser. */}
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto w-full max-w-page flex-1 px-6 pt-11 pb-12 outline-none"
+          className="grid flex-1 grid-cols-[minmax(0,1fr)_minmax(0,calc(var(--container-page)-(--spacing(12))))_minmax(0,1fr)] content-start px-6 pt-11 pb-12 outline-none *:col-start-2"
         >
           <MotionProvider>
             {children}
