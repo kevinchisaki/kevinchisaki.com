@@ -1,27 +1,49 @@
 /*
- * Design tokens — PLACEHOLDER VALUES.
+ * Design tokens, mirrored from the Paper file "Portfolio 2027".
  *
- * Names mirror the Figma variable collections; values are stand-ins until
- * the real ones are synced from Figma. Don't hand-tune them.
+ * Two layers:
+ *   1. Palette: the zinc scale exactly as Paper defines it. Don't hand-tune it;
+ *      re-sync from Paper instead.
+ *   2. Roles (background, fg, fg-muted, border, accent …): what components use.
+ *      Only this file decides which zinc step a role maps to.
  *
  * Tokens are declared in `@theme static`, which makes them Tailwind theme
- * values (bg-bg, text-fg-muted, rounded-md, text-lg, ease-out, p-4 …) AND
- * always emits them as custom properties on :root, so plain CSS, inline
- * styles and Motion can read them too. Tailwind's default color, radius,
- * font, text and easing scales are cleared so only tokens are available.
+ * values (bg-background, text-fg-muted, text-title, rounded-md …) AND always
+ * emits them as custom properties on :root, so plain CSS, inline styles and
+ * Motion can read them too. Tailwind's default color, radius, font, text and
+ * easing scales are cleared so only tokens are available.
+ *
+ * The site is dark-only, matching the design.
  */
 
 @theme static {
-  /* Color — semantic roles, not palette steps */
+  /* Palette — Paper's zinc scale */
   --color-*: initial;
-  --color-bg: oklch(100% 0 0);
-  --color-surface: oklch(97% 0 0);
-  --color-fg: oklch(20% 0 0);
-  --color-fg-muted: oklch(45% 0 0);
-  --color-border: oklch(90% 0 0);
-  --color-accent: oklch(55% 0.2 260);
-  --color-accent-fg: oklch(100% 0 0);
-  --color-focus: oklch(55% 0.2 260);
+  --color-zinc-50: #fafafa;
+  --color-zinc-100: #f4f4f5;
+  --color-zinc-200: #e4e4e7;
+  --color-zinc-300: #d4d4d8;
+  --color-zinc-400: #a1a1aa;
+  --color-zinc-500: #71717a;
+  --color-zinc-600: #52525b;
+  --color-zinc-700: #3f3f46;
+  --color-zinc-800: #27272a;
+  --color-zinc-900: #18181b;
+  --color-zinc-950: #09090b;
+
+  /*
+   * Roles. Contrast on background (zinc-800): fg 14.3:1, fg-muted 5.8:1,
+   * accent 6.9:1. zinc-500 and darker fail 4.5:1 there, so never use them
+   * for text.
+   */
+  --color-background: var(--color-zinc-800);
+  --color-surface: var(--color-zinc-900);
+  --color-fg: var(--color-zinc-50); /* Paper's #FFFFFF text maps here too */
+  --color-fg-muted: var(--color-zinc-400);
+  --color-border: var(--color-zinc-700);
+  --color-accent: #00bdff; /* end stop of the "Design Engineer" gradient */
+  --color-accent-fg: var(--color-zinc-950);
+  --color-focus: var(--color-accent);
   --color-transparent: transparent;
   --color-current: currentColor;
 
@@ -35,22 +57,40 @@
   --radius-lg: 1rem;
   --radius-full: 9999px;
 
-  /* Type */
+  /*
+   * Font families. The faces themselves are loaded in src/styles/fonts.ts,
+   * which sets --font-face-sans and --font-face-mono. Swap a typeface there;
+   * nothing here or in components changes.
+   */
   --font-*: initial;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-face-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-face-mono), ui-monospace, monospace;
 
+  /*
+   * Type roles, named by job, not size (Component Sheet → Type Scale).
+   * Each utility sets size, line height and weight: use `text-title`, never
+   * a raw size plus `font-semibold`. `text-mono` also sets the mono family
+   * (see the @utility below).
+   */
   --text-*: initial;
-  --text-sm: 0.875rem;
-  --text-sm--line-height: 1.25rem;
-  --text-base: 1rem;
-  --text-base--line-height: 1.5rem;
-  --text-lg: 1.25rem;
-  --text-lg--line-height: 1.75rem;
-  --text-xl: 1.75rem;
-  --text-xl--line-height: 2.25rem;
-  --text-2xl: 2.5rem;
-  --text-2xl--line-height: 3rem;
+  --text-display: 1.75rem; /* 28 / 34 · 600 — the name */
+  --text-display--line-height: 2.125rem;
+  --text-display--font-weight: 600;
+  --text-title: 1.5rem; /* 24 / 30 · 600 — card and section titles */
+  --text-title--line-height: 1.875rem;
+  --text-title--font-weight: 600;
+  --text-lead: 1.125rem; /* 18 / 28 · 600 — intro and summaries */
+  --text-lead--line-height: 1.75rem;
+  --text-lead--font-weight: 600;
+  --text-body: 1rem; /* 16 / 24 · 400 — running text, descriptions */
+  --text-body--line-height: 1.5rem;
+  --text-body--font-weight: 400;
+  --text-label: 1rem; /* 16 / 20 · 600 — nav and controls */
+  --text-label--line-height: 1.25rem;
+  --text-label--font-weight: 600;
+  --text-mono: 1rem; /* 16 / 20 · 400 · mono — years, tags, codes */
+  --text-mono--line-height: 1.25rem;
+  --text-mono--font-weight: 400;
 
   /* Layout widths (max-w-measure, max-w-page) */
   --container-measure: 65ch;
@@ -62,34 +102,47 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
+/* The mono role carries its family, so `text-mono` is the whole style. */
+@utility text-mono {
+  font-family: var(--font-mono);
+}
+
 /*
- * Motion — durations. Tailwind has no duration namespace, so these are plain
- * custom properties: use `duration-(--duration-fast)` in classes.
+ * Values Tailwind has no namespace for live as plain custom properties.
  */
 :root {
+  /* The "Design Engineer" highlight; apply with `text-accent-gradient`. */
+  --gradient-accent: linear-gradient(
+    in oklab 262.89deg,
+    #c4c1d8 0%,
+    var(--color-accent) 100%
+  );
+
+  /* Motion durations: use `duration-(--duration-fast)` in classes. */
   --duration-instant: 100ms;
   --duration-fast: 150ms;
   --duration-base: 250ms;
   --duration-slow: 400ms;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: oklch(15% 0 0);
-    --color-surface: oklch(20% 0 0);
-    --color-fg: oklch(95% 0 0);
-    --color-fg-muted: oklch(70% 0 0);
-    --color-border: oklch(30% 0 0);
-    --color-accent: oklch(70% 0.15 260);
-    --color-accent-fg: oklch(15% 0 0);
-    --color-focus: oklch(70% 0.15 260);
-  }
+/*
+ * Gradient-filled text. Both stops clear 4.5:1 on background. In forced-colors
+ * mode the browser replaces the transparent color with the system text color,
+ * so it stays readable.
+ */
+@utility text-accent-gradient {
+  background-image: var(--gradient-accent);
+  background-clip: text;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  color: transparent;
 }
 
 /*
  * Reduced motion: collapse durations so anything reading the tokens becomes
- * instant. JS-driven animation must also check useReducedMotion()
- * (see src/lib/motion.ts) — this only covers token-driven transitions.
+ * instant. Motion components are covered by <MotionConfig reducedMotion="user">
+ * (src/components/site/motion-provider.tsx); other JS animation should check
+ * src/lib/reduced-motion.ts. This only covers token-driven transitions.
  */
 @media (prefers-reduced-motion: reduce) {
   :root {

@@ -28,8 +28,8 @@ export default async function CraftEntryPage({
   return (
     <article className="flex max-w-measure flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{meta.title}</h1>
-        <p className="text-sm text-fg-muted">
+        <h1 className="text-display">{meta.title}</h1>
+        <p className="text-body text-fg-muted">
           <time dateTime={meta.date}>{meta.date}</time>
         </p>
       </header>

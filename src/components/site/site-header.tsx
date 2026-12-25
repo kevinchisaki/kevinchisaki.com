@@ -11,7 +11,7 @@ export function SiteHeader() {
   return (
     <header className="border-b border-border">
       <div className="mx-auto flex max-w-page items-center justify-between gap-4 px-6 py-4">
-        <Link href="/" className="font-medium">
+        <Link href="/" className="text-label">
           Kevin Chisaki
         </Link>
         <nav aria-label="Primary">
@@ -20,7 +20,7 @@ export function SiteHeader() {
               <li key={item.href}>
                 <NavLink
                   href={item.href}
-                  className="text-fg-muted aria-[current=page]:text-fg"
+                  className="text-label text-fg-muted aria-[current=page]:text-fg"
                 >
                   {item.label}
                 </NavLink>

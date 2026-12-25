@@ -3,9 +3,13 @@
 
 @layer base {
   html {
-    background-color: var(--color-bg);
+    color-scheme: dark;
+    background-color: var(--color-background);
     color: var(--color-fg);
     font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: var(--text-body--font-weight);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
