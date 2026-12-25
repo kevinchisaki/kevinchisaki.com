@@ -15,8 +15,7 @@ type CardVisuals = {
 
 /*
  * Per-project finish from Paper. The hex values belong to one project's
- * artwork, so they stay here instead of becoming site tokens. Badge text is
- * set here too: Travelers and Trov pair light text with a dark-text badge.
+ * artwork, so they stay here instead of becoming site tokens.
  */
 export const cardVisuals: Partial<Record<string, CardVisuals>> = {
   recovryai: {
