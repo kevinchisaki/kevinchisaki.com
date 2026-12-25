@@ -1,20 +1,17 @@
-import Link from "next/link";
+import { ProjectCarousel } from "@/components/project-carousel/project-carousel";
+import { Intro } from "@/components/site/intro";
+import { getProjectCards } from "@/lib/content";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const cards = await getProjectCards();
+
   return (
-    <div className="flex max-w-measure flex-col gap-6">
-      <h1 className="text-display">Kevin Chisaki</h1>
-      <p className="text-lead text-fg-muted">
-        Design Engineer. Placeholder intro until the real copy lands.
-      </p>
-      <ul className="flex gap-6">
-        <li>
-          <Link href="/craft">Craft</Link>
-        </li>
-        <li>
-          <Link href="/about">About</Link>
-        </li>
-      </ul>
+    // Spans the whole window, so cards run off its edges.
+    <div className="col-span-full! -mx-6 flex flex-col gap-12.5">
+      <div className="flex justify-center px-6">
+        <Intro />
+      </div>
+      <ProjectCarousel cards={cards} />
     </div>
   );
 }

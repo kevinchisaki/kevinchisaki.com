@@ -86,7 +86,10 @@
   --text-title: 1.5rem; /* 24 / 30 · 600 — card and section titles */
   --text-title--line-height: 1.875rem;
   --text-title--font-weight: 600;
-  --text-lead: 1.125rem; /* 18 / 28 · 600 — intro and summaries */
+  --text-intro: 1.125rem; /* 18 / 28 · 400 — the home page intro */
+  --text-intro--line-height: 1.75rem;
+  --text-intro--font-weight: 400;
+  --text-lead: 1.125rem; /* 18 / 28 · 600 — summaries and highlights */
   --text-lead--line-height: 1.75rem;
   --text-lead--font-weight: 600;
   --text-body: 1rem; /* 16 / 24 · 400 — running text, descriptions */

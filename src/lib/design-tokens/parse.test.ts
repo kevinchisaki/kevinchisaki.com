@@ -72,10 +72,11 @@ describe("the real tokens.css", () => {
   const hex = (name: string) =>
     colorTokens(declarations).find((t) => t.name === name)?.hex ?? "";
 
-  it("has the six type roles from the Component Sheet", () => {
+  it("has every type role from Paper", () => {
     expect(typeTokens(declarations)).toEqual([
       { role: "display", sizePx: 28, lineHeightPx: 34, weight: 600 },
       { role: "title", sizePx: 24, lineHeightPx: 30, weight: 600 },
+      { role: "intro", sizePx: 18, lineHeightPx: 28, weight: 400 },
       { role: "lead", sizePx: 18, lineHeightPx: 28, weight: 600 },
       { role: "body", sizePx: 16, lineHeightPx: 24, weight: 400 },
       { role: "label", sizePx: 16, lineHeightPx: 20, weight: 600 },
