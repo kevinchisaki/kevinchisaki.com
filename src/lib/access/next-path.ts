@@ -1,10 +1,10 @@
 /*
- * Where /unlock may send people afterwards. Only a work page on this site,
- * so a crafted link can't redirect visitors anywhere else.
+ * Where /unlock may send people afterwards. Only a work page or
+ * the home page, so a crafted link can't redirect visitors off this site.
  */
 const WORK_PATH = /^\/work\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export const DEFAULT_NEXT = "/work";
+export const DEFAULT_NEXT = "/";
 
 export function safeNextPath(next: string | null | undefined): string {
   return next && WORK_PATH.test(next) ? next : DEFAULT_NEXT;

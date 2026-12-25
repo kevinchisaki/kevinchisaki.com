@@ -26,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto w-full max-w-page flex-1 px-6 py-12 outline-none"
+          className="mx-auto w-full max-w-page flex-1 px-6 pt-11 pb-12 outline-none"
         >
           <MotionProvider>
             {children}
