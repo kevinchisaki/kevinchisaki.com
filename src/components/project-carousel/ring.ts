@@ -1,0 +1,83 @@
+/*
+ * The carousel is a ring. A position is any real number: whole numbers rest on
+ * a card, and going past either end keeps counting, so nothing ever rewinds.
+ * A card's place depends only on its offset from the current position.
+ */
+
+/** Card centers relative to the focused card, in px, from the Paper mockup. */
+const ARC = [
+  { x: 0, y: 0 },
+  { x: 347, y: 40 },
+  { x: 677, y: 104 },
+  { x: 1007, y: 168 },
+];
+
+/** How far a pointer travels to move the carousel by one card. */
+export const CARD_STEP = ARC[1].x;
+
+/** Seconds of a swipe's speed that count toward where it lands. */
+const SWIPE_PROJECTION = 0.15;
+/** Cards per second that turn even a short swipe into a step. */
+const FLICK_SPEED = 1.2;
+const MAX_SWIPE = 3;
+
+/** Cards are gone this far before the seam: about one frame at full speed. */
+const SEAM_MARGIN = 0.15;
+
+/** The card index a position rests on. */
+export function toIndex(position: number, count: number): number {
+  return ((Math.round(position) % count) + count) % count;
+}
+
+/** An offset by the shortest way around the ring. */
+export function wrapOffset(offset: number, count: number): number {
+  const half = count / 2;
+  return ((((offset + half) % count) + count) % count) - half;
+}
+
+/** The position closest to `from` that rests on `index`. */
+export function nearestPosition(
+  from: number,
+  index: number,
+  count: number,
+): number {
+  return from + wrapOffset(index - from, count);
+}
+
+/** Where a card sits at an offset; keeps to the last slope beyond the arc. */
+export function placeOnArc(offset: number): { x: number; y: number } {
+  const distance = Math.abs(offset);
+  const from = Math.min(Math.floor(distance), ARC.length - 2);
+  const [a, b] = [ARC[from], ARC[from + 1]];
+  const progress = distance - from;
+  // Squared next to the center, so cards round its peak instead of bouncing.
+  const rise = distance < 1 ? progress ** 2 : progress;
+  return {
+    x: Math.sign(offset) * (a.x + (b.x - a.x) * progress),
+    y: a.y + (b.y - a.y) * rise,
+  };
+}
+
+/** Fades a card out before it crosses to the other end of the ring. */
+export function fadeAtSeam(offset: number, count: number): number {
+  const toSeam = count / 2 - Math.abs(offset);
+  return Math.min(Math.max((toSeam - SEAM_MARGIN) / (0.5 - SEAM_MARGIN), 0), 1);
+}
+
+/** The resting position a swipe lands on. Speed is in cards per second. */
+export function snapSwipe({
+  origin,
+  position,
+  speed,
+}: {
+  origin: number;
+  position: number;
+  speed: number;
+}): number {
+  const travel = position - origin;
+  let steps = Math.round(travel + speed * SWIPE_PROJECTION);
+  const isFlick =
+    Math.abs(speed) > FLICK_SPEED && Math.sign(speed) === Math.sign(travel);
+  if (steps === 0 && isFlick) steps = Math.sign(speed);
+  return origin + Math.min(Math.max(steps, -MAX_SWIPE), MAX_SWIPE);
+}

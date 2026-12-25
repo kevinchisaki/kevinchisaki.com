@@ -12,21 +12,21 @@ import type { Transition } from "motion/react";
 export const carouselSpring = {
   type: "spring",
   visualDuration: 0.35,
-  bounce: 0.15,
+  bounce: 0.25,
 } as const satisfies Transition;
 
 /** The focused card growing as it takes the center. */
 export const cardScaleSpring = {
   type: "spring",
   visualDuration: 0.3,
-  bounce: 0.2,
+  bounce: 0.3,
 } as const satisfies Transition;
 
 /** Cards flying between the carousel and the grid. */
 export const viewSwitchSpring = {
   type: "spring",
   visualDuration: 0.45,
-  bounce: 0.12,
+  bounce: 0.2,
 } as const satisfies Transition;
 
 /** PageNavToggle's pill. No overshoot: it would poke out of its track. */
