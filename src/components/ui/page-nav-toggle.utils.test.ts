@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchHref, unionSpan } from "./page-nav-toggle.utils";
+import { matchHref, matchItem, unionSpan } from "./page-nav-toggle.utils";
 
 // Text segments from the Component Sheet: 101px wide, 4px padding, 8px gap.
 const first = { x: 4, width: 101 };
@@ -51,5 +51,19 @@ describe("matchHref", () => {
   it("matches the home page exactly", () => {
     expect(matchHref("/", ["/", "/work"])).toBe("/");
     expect(matchHref("/craft", ["/", "/work"])).toBeNull();
+  });
+});
+
+describe("matchItem", () => {
+  const items = [{ href: "/", owns: ["/work"] }, { href: "/about" }];
+
+  it("credits an owned section to its item", () => {
+    expect(matchItem("/", items)).toBe("/");
+    expect(matchItem("/work/example-project", items)).toBe("/");
+    expect(matchItem("/about", items)).toBe("/about");
+  });
+
+  it("leaves other pages unmatched", () => {
+    expect(matchItem("/craft", items)).toBeNull();
   });
 });

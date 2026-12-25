@@ -16,7 +16,7 @@ describe("safeNextPath", () => {
     "/work/recovry?key=x",
     "/work/Recovry",
     "/craft/thing",
-  ])("falls back to /work for %j", (input) => {
+  ])("falls back to the home page for %j", (input) => {
     expect(safeNextPath(input)).toBe(DEFAULT_NEXT);
   });
 });

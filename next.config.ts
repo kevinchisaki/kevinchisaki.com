@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Let .md/.mdx files act as routes or imports alongside TS/JS.
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
+  // The home page is the work index. Case studies keep their /work/<slug> URLs.
+  async redirects() {
+    return [{ source: "/work", destination: "/", permanent: false }];
+  },
   // Case studies and resume links never leak their URL (which can carry an
   // access key) to other sites.
   async headers() {

@@ -7,11 +7,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { toggleStyles } from "./page-nav-toggle.styles";
-import { matchHref } from "./page-nav-toggle.utils";
+import { matchItem } from "./page-nav-toggle.utils";
 import { useSegmentIndicator } from "./use-segment-indicator";
 
 type TextToggleProps = {
-  items: readonly { href: string; label: string }[];
+  items: readonly { href: string; label: string; owns?: readonly string[] }[];
   /** Names the nav landmark; must be unique on the page. */
   label?: string;
 };
@@ -49,10 +49,7 @@ export function PageNavToggle<Value extends string>(
 
 function TextToggle({ items, label = "Primary" }: TextToggleProps) {
   const pathname = usePathname();
-  const current = matchHref(
-    pathname,
-    items.map((item) => item.href),
-  );
+  const current = matchItem(pathname, items);
 
   // Move the pill on click instead of waiting for the route to commit. The
   // guess only holds for the page it was made on.

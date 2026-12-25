@@ -9,9 +9,6 @@ export default function HomePage() {
       </p>
       <ul className="flex gap-6">
         <li>
-          <Link href="/work">Work</Link>
-        </li>
-        <li>
           <Link href="/craft">Craft</Link>
         </li>
         <li>
