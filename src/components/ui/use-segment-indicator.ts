@@ -9,9 +9,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { toggleSpring } from "@/config/motion";
 import { type Span, unionSpan } from "./page-nav-toggle.utils";
-
-const SPRING = { type: "spring", duration: 0.2, bounce: 0 } as const;
 
 /** How long a lifted press waits for its click before giving up. */
 const CLICK_TIMEOUT_MS = 350;
@@ -50,8 +49,8 @@ export function useSegmentIndicator(selected: string | null) {
       x.jump(target.x);
       width.jump(target.width);
     } else {
-      animate(x, target.x, SPRING);
-      animate(width, target.width, SPRING);
+      animate(x, target.x, toggleSpring);
+      animate(width, target.width, toggleSpring);
     }
     placed.current = true;
   });
