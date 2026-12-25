@@ -14,7 +14,7 @@ export function LockedSection({ slug, initialError }: LockedSectionProps) {
       className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-6"
     >
       <div className="flex flex-col gap-1">
-        <h2 id="locked-heading" className="text-lg font-medium">
+        <h2 id="locked-heading" className="text-title">
           The full case study is private
         </h2>
         <p className="text-fg-muted">
@@ -22,7 +22,7 @@ export function LockedSection({ slug, initialError }: LockedSectionProps) {
         </p>
       </div>
       <UnlockForm slug={slug} initialError={initialError} />
-      <p className="text-sm text-fg-muted">
+      <p className="text-body text-fg-muted">
         Don&rsquo;t have a code?{" "}
         <Link href="/about#contact" className="text-fg underline underline-offset-2">
           Get in touch

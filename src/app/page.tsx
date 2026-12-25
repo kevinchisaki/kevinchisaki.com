@@ -3,8 +3,8 @@ import Link from "next/link";
 export default function HomePage() {
   return (
     <div className="flex max-w-measure flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Kevin Chisaki</h1>
-      <p className="text-lg text-fg-muted">
+      <h1 className="text-display">Kevin Chisaki</h1>
+      <p className="text-lead text-fg-muted">
         Design Engineer. Placeholder intro until the real copy lands.
       </p>
       <ul className="flex gap-6">

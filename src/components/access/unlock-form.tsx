@@ -23,27 +23,27 @@ export function UnlockForm({ slug, initialError }: UnlockFormProps) {
     <Form action={formAction} errors={state.errors} className="flex flex-col gap-3">
       <input type="hidden" name="slug" value={slug} />
       <Field.Root name="code" className="flex flex-col gap-2">
-        <Field.Label className="font-medium">Have a code?</Field.Label>
+        <Field.Label className="text-label">Have a code?</Field.Label>
         <div className="flex flex-wrap gap-2">
           <Field.Control
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
             placeholder="ACME-XXXXXXXX"
-            className="min-w-0 flex-1 rounded-md border border-border bg-bg px-3 py-2 font-mono text-base uppercase placeholder:normal-case placeholder:text-fg-muted data-[invalid]:border-fg"
+            className="min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-2 text-mono uppercase placeholder:normal-case placeholder:text-fg-muted data-[invalid]:border-fg"
           />
           <Button
             type="submit"
             disabled={pending}
             focusableWhenDisabled
-            className="rounded-md bg-accent px-4 py-2 font-medium text-accent-fg transition-opacity duration-(--duration-fast) ease-out data-[disabled]:opacity-60"
+            className="rounded-md bg-accent px-4 py-2 text-label text-accent-fg transition-opacity duration-(--duration-fast) ease-out data-[disabled]:opacity-60"
           >
             {pending ? "Checking…" : "Unlock"}
           </Button>
         </div>
         {/* Always mounted, so a new error is announced when it appears. */}
         <div aria-live="polite">
-          <Field.Error className="text-sm" />
+          <Field.Error className="text-body" />
         </div>
       </Field.Root>
     </Form>

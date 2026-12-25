@@ -46,11 +46,11 @@ export default async function WorkEntryPage({
   return (
     <article className="flex max-w-measure flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{meta.title}</h1>
-        <p className="text-lg text-fg-muted">{meta.summary}</p>
+        <h1 className="text-display">{meta.title}</h1>
+        <p className="text-lead text-fg-muted">{meta.summary}</p>
       </header>
 
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
         <dt className="text-fg-muted">Role</dt>
         <dd>{meta.role}</dd>
         <dt className="text-fg-muted">Year</dt>
@@ -63,7 +63,7 @@ export default async function WorkEntryPage({
 
       {meta.outcomes.length > 0 && (
         <section aria-labelledby="outcomes" className="flex flex-col gap-2">
-          <h2 id="outcomes" className="text-lg font-medium">
+          <h2 id="outcomes" className="text-title">
             Outcomes
           </h2>
           <ul className="list-disc pl-6">
@@ -106,7 +106,7 @@ async function GatedBody({
   if (!Body) {
     return (
       <section aria-labelledby="gated-heading" className="flex flex-col gap-2">
-        <h2 id="gated-heading" className="text-lg font-medium">
+        <h2 id="gated-heading" className="text-title">
           Full case study
         </h2>
         <p className="text-fg-muted">
