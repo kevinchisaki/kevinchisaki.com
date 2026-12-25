@@ -25,7 +25,7 @@ export const cardScaleSpring = {
 /** Cards flying between the carousel and the grid. */
 export const viewSwitchSpring = {
   type: "spring",
-  visualDuration: 0.35,
+  visualDuration: 0.25,
   bounce: 0.15,
 } as const satisfies Transition;
 
