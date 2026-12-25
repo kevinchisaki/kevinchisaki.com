@@ -16,7 +16,10 @@ hiring manager is reading the source (they will be — this repo is public).
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript (strict)
 - pnpm (never npm or yarn in this repo)
 - Tailwind CSS v4; design tokens live as CSS custom properties in
-  `src/styles/tokens.css`, mirrored from Figma variables, and are exposed to Tailwind via `@theme`
+  `src/styles/tokens.css`, mirrored from the Paper file "Portfolio 2027", and are
+  exposed to Tailwind via `@theme`. `/dev/tokens` shows them all (noindex)
+- Fonts: Inter (temporary stand-in for ATC Arquette until its web license) and
+  Roboto Mono, loaded only in `src/styles/fonts.ts`
 - Base UI for interactive primitives in the core site
 - UI SDK (Vercel Labs, beta) ONLY inside `src/app/craft/**` experiments
 - Motion for animation
@@ -30,7 +33,7 @@ hiring manager is reading the source (they will be — this repo is public).
 ```
 src/app/            routes (work, craft, about)
 src/components/     shared UI (ui/ = primitives, site/ = layout pieces)
-src/styles/         tokens.css, globals
+src/styles/         tokens.css, fonts.ts (the only place typefaces load)
 src/lib/            helpers (content loading, gated content)
 src/lib/access/     access codes: hashing, cookie, Redis store, getAccess/canView
 src/app/unlock/     resume links: /unlock?key=<code>&next=/work/<slug>
@@ -66,6 +69,14 @@ If a task would break any of these, stop and ask.
 
 ## Design & code rules
 - Use tokens, not magic numbers (colors, spacing, radii, type, durations, easings).
+- Colors: use roles (`bg-background`, `text-fg`, `text-fg-muted`, `border-border`,
+  `bg-accent` …), not palette steps like `zinc-700`. The site is dark-only.
+  zinc-500 and darker fail contrast on the background: never use them for text.
+- Type is role-based: `text-display`, `text-title`, `text-lead`, `text-body`,
+  `text-label`, `text-mono`. Each sets size, line height and weight together.
+  Never set a raw size, `font-semibold`, or a font family (`Inter`) in a component;
+  a typeface swap must stay a one-file change in `src/styles/fonts.ts`.
+  If a design needs a style the roles don't cover, ask before adding a role.
 - Every interactive element works by keyboard, has visible focus, correct roles/labels.
 - Respect `prefers-reduced-motion` in every animation.
 - Server Components by default; add `"use client"` only where interaction needs it.
