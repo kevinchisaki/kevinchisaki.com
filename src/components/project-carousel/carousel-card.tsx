@@ -20,6 +20,8 @@ type CarouselCardProps = {
   position: MotionValue<number>;
   /** 1 while cards sit on the arc, 0 in the grid. */
   spread: MotionValue<number>;
+  /** True while the cards are moving, which holds their hover effect. */
+  inMotion: MotionValue<boolean>;
   switchTransition: Transition;
   /** Set while side cards should come to the center instead of opening. */
   onSelect?: () => void;
@@ -38,6 +40,7 @@ export function CarouselCard({
   view,
   position,
   spread,
+  inMotion,
   switchTransition,
   onSelect,
 }: CarouselCardProps) {
@@ -85,7 +88,7 @@ export function CarouselCard({
         // Small screens list the cards, before and after hydration.
         className="pointer-events-auto max-md:transform-none! max-md:opacity-100!"
       >
-        <ProjectCard card={card} focused={focused} />
+        <ProjectCard card={card} focused={focused} paused={inMotion} />
       </motion.div>
     </motion.div>
   );
