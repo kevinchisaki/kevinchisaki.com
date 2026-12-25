@@ -7,7 +7,7 @@ import { cardVisuals } from "./card-visuals";
 
 type ProjectCardProps = {
   card: ProjectCardData;
-  /** Set by the carousel. Only matters when shaderConfig.mode is "focused". */
+  /** Set by the carousel. Picks the live card when the shader mode is "focused". */
   focused?: boolean;
 };
 

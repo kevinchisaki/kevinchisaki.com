@@ -1,5 +1,7 @@
+import type { ShaderMode } from "@/config/shaders";
+
 type ShaderConditions = {
-  mode: "all" | "focused";
+  mode: ShaderMode;
   focused: boolean;
   reducedMotion: boolean;
   /** The card is, or has been, close to the viewport. */

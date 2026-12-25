@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { ProjectCard } from "@/components/project-card/project-card";
 import { PageNavToggle } from "@/components/ui/page-nav-toggle";
 import { getProjectCards } from "@/lib/content";
-import { FpsReadout } from "./fps-readout";
+import { CardFocusDemo } from "./card-focus-demo";
 import { StateSamples } from "./state-samples";
 import { ViewSwitchDemo } from "./view-switch-demo";
 
@@ -51,14 +50,7 @@ export default async function ComponentsLayout({
       </Section>
 
       <Section id="project-card" title="Project Card">
-        <FpsReadout />
-        <ul className="flex flex-wrap gap-12">
-          {cards.map((card) => (
-            <li key={card.slug}>
-              <ProjectCard card={card} />
-            </li>
-          ))}
-        </ul>
+        <CardFocusDemo cards={cards} />
       </Section>
     </div>
   );

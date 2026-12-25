@@ -128,6 +128,7 @@
   /* Motion durations: use `duration-(--duration-fast)` in classes. */
   --duration-instant: 100ms;
   --duration-fast: 150ms;
+  --duration-moderate: 200ms;
   --duration-base: 250ms;
   --duration-slow: 400ms;
 }
@@ -155,6 +156,7 @@
   :root {
     --duration-instant: 0ms;
     --duration-fast: 0ms;
+    --duration-moderate: 0ms;
     --duration-base: 0ms;
     --duration-slow: 0ms;
   }
