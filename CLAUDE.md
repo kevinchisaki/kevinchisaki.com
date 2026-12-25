@@ -35,14 +35,34 @@ hiring manager is reading the source (they will be — this repo is public).
 src/app/            routes (work, craft, about)
 src/components/     shared UI (ui/ = primitives, site/ = layout pieces)
 src/styles/         tokens.css, fonts.ts (the only place typefaces load)
+src/components/project-card/  ProjectCard, its shader policy and per-project colors
+src/components/shaders/       card shaders exported from the Shaders app
+src/config/shaders.ts         which cards run live shaders, and at what density
 src/lib/            helpers (content loading, gated content)
 src/lib/access/     access codes: hashing, cookie, Redis store, getAccess/canView
 src/app/unlock/     resume links: /unlock?key=<code>&next=/work/<slug>
 scripts/code.mts    admin CLI: pnpm code:create | code:list | code:revoke | code:views
 content/work/       PUBLIC front-door MDX only
-content/craft/      notes for each playground experiment
+content/craft/      notes for each playground experiment; card.ts is the Craft card
+public/cards/       project card posters, <slug>.webp
 content/gated/      gitignored locally; production source is a private repo/storage
 ```
+
+## Project cards
+- Each `content/work/<slug>.mdx` exports `metadata`: `title`, `blurb`, `badge`,
+  `kind`, `theme` (card text color), `order` and `gated`, plus optional `role`,
+  `year` and `outcomes`. The filename is the slug. `src/lib/project-meta.ts`
+  checks it, so a missing or invalid required field fails the build.
+- A card layers its poster, then the live shader once ready, then content. The
+  poster is all that reduced-motion visitors and browsers without WebGPU see, so
+  text must pass contrast on both.
+- To add a project: the MDX file, a poster, a logo in `src/components/logos/`,
+  its colors in `card-visuals.ts`, and a shader in `shader-registry.ts`.
+- Shaders load through `next/dynamic` with `ssr: false`; never import one directly.
+  Each forwards `CardShaderProps` to `<Shader>`: re-exporting from the app
+  overwrites that, so add it back. Re-export the poster when the artwork changes.
+- `src/config/shaders.ts` is the only place to set the rendering mode and pixel
+  ratio cap. The cap needs `shaders` 5.2.1 or later.
 
 ## Gated access model
 - Kevin creates one code per company (`pnpm code:create "Acme" --projects a,b --days 60`).
