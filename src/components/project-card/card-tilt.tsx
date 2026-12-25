@@ -111,6 +111,9 @@ function toHalfCard(value: number): string {
   return `${value * 50}%`;
 }
 
+/** Px that keep raised content clear of the face while the card is in 3D. */
+const MIN_LIFT = 0.1;
+
 /** Lifts content off a tilting card while it is hovered. Flat at rest. */
 export function Raised({
   by,
@@ -124,7 +127,11 @@ export function Raised({
 }) {
   const depth = use(DepthContext);
   if (!depth) throw new Error("Raised must be inside CardTilt");
-  const z = useTransform(depth, (value) => value * by);
+  // The spring overshoots below 0 as the card levels. Content must stay in front
+  // of the face until then, or the artwork covers it for a few frames.
+  const z = useTransform(depth, (value) =>
+    value === 0 ? 0 : Math.max(value * by, MIN_LIFT),
+  );
 
   return (
     // Positioned, so it paints over the face even while it has no transform.
