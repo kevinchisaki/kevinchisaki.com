@@ -29,6 +29,20 @@ export const viewSwitchSpring = {
   bounce: 0.15,
 } as const satisfies Transition;
 
+/** A card leaning away from the pointer, and leveling out when it leaves. */
+export const cardTiltSpring = {
+  type: "spring",
+  visualDuration: 0.3,
+  bounce: 0.2,
+} as const satisfies Transition;
+
+/** The light on a card following the pointer. No overshoot: light has no weight. */
+export const glareSpring = {
+  type: "spring",
+  visualDuration: 0.25,
+  bounce: 0,
+} as const satisfies Transition;
+
 /** PageNavToggle's pill. No overshoot: it would poke out of its track. */
 export const toggleSpring = {
   type: "spring",
