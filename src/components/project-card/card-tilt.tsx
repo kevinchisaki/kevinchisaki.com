@@ -41,6 +41,11 @@ export function CardTilt({
   );
   const perspective = useTransform(() => (isLevel.get() ? "none" : `${PERSPECTIVE}px`));
   const transformStyle = useTransform(() => (isLevel.get() ? "flat" : "preserve-3d"));
+  // Light behind white text costs it contrast, so on dark cards the highlight
+  // dims on its way down to the title.
+  const brightness = useTransform(() =>
+    isDark ? light.get() * (1 - Math.max(lightY.get(), 0)) : light.get(),
+  );
 
   return (
     <motion.div
@@ -55,8 +60,15 @@ export function CardTilt({
       >
         <div className="absolute inset-0 isolate overflow-hidden rounded-xl bg-surface">
           {face}
-          <Glare className="mix-blend-soft-light" strength={0.9} {...{ light, lightX, lightY }} />
-          {isDark && <Glare strength={0.14} {...{ light, lightX, lightY }} />}
+          <Glare
+            {...{ lightX, lightY }}
+            light={brightness}
+            strength={isDark ? 0.6 : 0.9}
+            className="mix-blend-soft-light"
+          />
+          {isDark && (
+            <Glare {...{ lightX, lightY }} light={brightness} strength={0.1} />
+          )}
         </div>
         <DepthContext value={depth}>{children}</DepthContext>
       </motion.div>
