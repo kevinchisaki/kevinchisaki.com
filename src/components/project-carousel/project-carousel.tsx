@@ -1,6 +1,6 @@
 "use client";
 
-import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import {
   type KeyboardEvent,
   type MouseEvent,
@@ -39,7 +39,7 @@ export function ProjectCarousel({ cards }: { cards: ProjectCardData[] }) {
   const inStack = view === "stack";
   const active = inStack && hasRoom;
 
-  const { position, focused, announced, step, focusCard, panHandlers } =
+  const { position, moving, focused, announced, step, focusCard, panHandlers } =
     useCarousel({
       count: cards.length,
       start: cards.findIndex((card) => card.position === 0),
@@ -52,10 +52,17 @@ export function ProjectCarousel({ cards }: { cards: ProjectCardData[] }) {
   const switchTransition =
     hasSwitched && !reducedMotion ? viewSwitchSpring : INSTANT;
   const spread = useMotionValue(inStack ? 1 : 0);
+  const switching = useMotionValue(false);
   useLayoutEffect(() => {
-    const controls = animate(spread, inStack ? 1 : 0, switchTransition);
+    switching.set(true);
+    const controls = animate(spread, inStack ? 1 : 0, {
+      ...switchTransition,
+      onComplete: () => switching.set(false),
+    });
     return () => controls.stop();
-  }, [inStack, spread, switchTransition]);
+  }, [inStack, spread, switching, switchTransition]);
+  // Cards don't react to the pointer while they are on their way somewhere.
+  const inMotion = useTransform(() => moving.get() || switching.get());
 
   const switchView = (next: ProjectView) => {
     setHasSwitched(true);
@@ -121,6 +128,7 @@ export function ProjectCarousel({ cards }: { cards: ProjectCardData[] }) {
               view={view}
               position={position}
               spread={spread}
+              inMotion={inMotion}
               switchTransition={switchTransition}
               onSelect={active ? () => focusCard(index) : undefined}
             />

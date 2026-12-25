@@ -28,6 +28,8 @@ type CarouselOptions = {
 export function useCarousel({ count, start, active, stageRef }: CarouselOptions) {
   const reducedMotion = useReducedMotion();
   const position = useMotionValue(start);
+  /** True from the start of a drag or a step until the cards come to rest. */
+  const moving = useMotionValue(false);
   // Where it is heading. A ref, because inputs can outpace renders.
   const target = useRef(start);
   const pan = useRef({ start: 0, origin: 0 });
@@ -40,8 +42,15 @@ export function useCarousel({ count, start, active, stageRef }: CarouselOptions)
     const index = toIndex(next, count);
     setFocused(index);
     setAnnounced(index);
-    if (reducedMotion) position.jump(next);
-    else animate(position, next, carouselSpring);
+    if (reducedMotion) {
+      position.jump(next);
+      moving.set(false);
+    } else {
+      moving.set(true);
+      // Doesn't fire for a move that another one interrupts.
+      const onComplete = () => moving.set(false);
+      animate(position, next, { ...carouselSpring, onComplete });
+    }
     return index;
   };
 
@@ -74,6 +83,7 @@ export function useCarousel({ count, start, active, stageRef }: CarouselOptions)
   const panHandlers = {
     onPanStart: () => {
       position.stop();
+      moving.set(true);
       pan.current = { start: position.get(), origin: target.current };
     },
     onPan: (_: PointerEvent, { offset }: PanInfo) => {
@@ -94,6 +104,7 @@ export function useCarousel({ count, start, active, stageRef }: CarouselOptions)
 
   return {
     position,
+    moving,
     focused,
     announced,
     step,

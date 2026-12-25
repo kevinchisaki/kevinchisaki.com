@@ -1,3 +1,4 @@
+import type { MotionValue } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDiscIcon } from "@/components/ui/icons";
@@ -10,6 +11,8 @@ type ProjectCardProps = {
   card: ProjectCardData;
   /** Set by the carousel. Picks the live card when the shader mode is "focused". */
   focused?: boolean;
+  /** Keeps the card level while true, e.g. as the carousel moves. */
+  paused?: MotionValue<boolean>;
 };
 
 /**
@@ -19,7 +22,7 @@ type ProjectCardProps = {
  * `id` and `data-slug` are stable per project, for a future card-to-page
  * transition to hook into.
  */
-export function ProjectCard({ card, focused = false }: ProjectCardProps) {
+export function ProjectCard({ card, focused = false, paused }: ProjectCardProps) {
   const id = `card-${card.slug}`;
   const isCraft = card.kind === "craft";
 
@@ -37,6 +40,7 @@ export function ProjectCard({ card, focused = false }: ProjectCardProps) {
       <CardTilt
         face={!isCraft && <Artwork slug={card.slug} focused={focused} />}
         isDark={card.theme === "light"}
+        paused={paused}
         className={`flex flex-col justify-between p-6.5 ${isCraft ? "" : "shadow-card"}`}
       >
         <Raised by={16} className="flex items-center justify-between">
