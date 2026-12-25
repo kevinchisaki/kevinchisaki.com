@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { ProjectCard } from "@/components/project-card/project-card";
 import { PageNavToggle } from "@/components/ui/page-nav-toggle";
+import { getProjectCards } from "@/lib/content";
+import { FpsReadout } from "./fps-readout";
 import { StateSamples } from "./state-samples";
 import { ViewSwitchDemo } from "./view-switch-demo";
 
@@ -19,9 +22,11 @@ const DEMO_PAGES = [
  * layout so the text toggle stays mounted while it navigates between the two
  * demo pages, as it does in the site header.
  */
-export default function ComponentsLayout({
+export default async function ComponentsLayout({
   children,
 }: LayoutProps<"/dev/components">) {
+  const cards = await getProjectCards();
+
   return (
     <div className="flex flex-col gap-16">
       <header className="flex flex-col gap-2">
@@ -43,6 +48,17 @@ export default function ComponentsLayout({
       <Section id="toggle-icon" title="Page Nav Toggle - Icon">
         <ViewSwitchDemo />
         <StateSamples variant="icon" />
+      </Section>
+
+      <Section id="project-card" title="Project Card">
+        <FpsReadout />
+        <ul className="flex flex-wrap gap-12">
+          {cards.map((card) => (
+            <li key={card.slug}>
+              <ProjectCard card={card} />
+            </li>
+          ))}
+        </ul>
       </Section>
     </div>
   );
