@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowDiscIcon } from "@/components/ui/icons";
 import type { ProjectCardData } from "@/lib/project-meta";
 import { CardShader } from "./card-shader";
+import { CardTilt, Raised } from "./card-tilt";
 import { cardVisuals } from "./card-visuals";
 
 type ProjectCardProps = {
@@ -29,20 +30,23 @@ export function ProjectCard({ card, focused = false }: ProjectCardProps) {
       href={card.href}
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-blurb`}
-      className={`relative isolate block h-98.5 w-70.5 shrink-0 overflow-hidden rounded-xl bg-surface ${
+      className={`block h-98.5 w-70.5 shrink-0 rounded-xl ${
         card.theme === "dark" ? "text-zinc-950" : "text-fg"
-      } ${isCraft ? "" : "shadow-card"}`}
+      }`}
     >
-      {!isCraft && <Artwork slug={card.slug} focused={focused} />}
-      <div className="relative flex h-full flex-col justify-between p-6.5">
-        <div className="flex items-center justify-between">
+      <CardTilt
+        face={!isCraft && <Artwork slug={card.slug} focused={focused} />}
+        isDark={card.theme === "light"}
+        className={`flex flex-col justify-between p-6.5 ${isCraft ? "" : "shadow-card"}`}
+      >
+        <Raised by={16} className="flex items-center justify-between">
           {isCraft ? (
             <ArrowDiscIcon className="size-14 text-border" />
           ) : (
             <Masthead slug={card.slug} badge={card.badge} />
           )}
-        </div>
-        <div className="flex flex-col gap-1">
+        </Raised>
+        <Raised by={10} className="flex flex-col gap-1">
           <h3 id={`${id}-title`} className="text-title">
             {card.title}
           </h3>
@@ -52,8 +56,8 @@ export function ProjectCard({ card, focused = false }: ProjectCardProps) {
           >
             {card.blurb}
           </p>
-        </div>
-      </div>
+        </Raised>
+      </CardTilt>
     </Link>
   );
 }
