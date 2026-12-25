@@ -1,7 +1,7 @@
 import type { ProjectCardData } from "@/lib/project-meta";
 
 /**
- * The Craft card that closes the project carousel. It links to the playground
+ * The Craft card in the project carousel. It links to the playground
  * rather than a project, so it lives here instead of in content/work.
  */
 export const craftCard: ProjectCardData = {
@@ -11,5 +11,5 @@ export const craftCard: ProjectCardData = {
   blurb: "My playground, my place to make mistakes, and learn",
   kind: "craft",
   theme: "light",
-  order: 7,
+  position: 1,
 };

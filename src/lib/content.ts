@@ -6,9 +6,9 @@ import type { MDXContent } from "mdx/types";
 import { cacheLife } from "next/cache";
 import { craftCard } from "@content/craft/card";
 import {
-  byOrder,
   parseWorkMeta,
   type ProjectCardData,
+  toTimeline,
   type WorkMeta,
 } from "./project-meta";
 
@@ -72,7 +72,7 @@ export async function getSlugs(collection: Collection): Promise<string[]> {
     .filter((slug) => SLUG_PATTERN.test(slug));
 }
 
-/** All entries, metadata only: work in card order, craft newest first. */
+/** All entries, metadata only: craft newest first. */
 export async function getEntries<C extends Collection>(
   collection: C,
 ): Promise<Entry<C>[]> {
@@ -102,11 +102,11 @@ export async function getEntry<C extends Collection>(
   return { meta: { ...metadata, slug }, Content };
 }
 
-/** Every card in the project carousel, in order, ending with Craft. */
+/** Every card in the project carousel, from left to right. */
 export async function getProjectCards(): Promise<ProjectCardData[]> {
   const entries = await getEntries("work");
   const projects = entries.map(
-    ({ slug, title, blurb, badge, kind, theme, order }) => ({
+    ({ slug, title, blurb, badge, kind, theme, position }) => ({
       slug,
       href: `/work/${slug}`,
       title,
@@ -114,17 +114,16 @@ export async function getProjectCards(): Promise<ProjectCardData[]> {
       badge,
       kind,
       theme,
-      order,
+      position,
     }),
   );
-  return [...projects, craftCard].sort(byOrder);
+  return toTimeline([...projects, craftCard]);
 }
 
 function compareEntries(
   a: WorkMeta | CraftMeta,
   b: WorkMeta | CraftMeta,
 ): number {
-  if ("order" in a && "order" in b) return byOrder(a, b);
   if ("date" in a && "date" in b) return b.date.localeCompare(a.date);
   return 0;
 }
