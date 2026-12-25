@@ -145,7 +145,8 @@ function segmentClass(
   { measured, pressing }: Indicator,
 ) {
   const { segment, selected, hover } = toggleStyles;
-  const classes: string[] = [segment.base, segment[variant]];
+  // Buttons default to an arrow cursor; match the links in the text variant.
+  const classes: string[] = ["cursor-pointer", segment.base, segment[variant]];
   if (isSelected && !measured) classes.push(selected);
   // The stretched pill already covers a pressed segment.
   if (!isSelected && !pressing) classes.push(hover);
