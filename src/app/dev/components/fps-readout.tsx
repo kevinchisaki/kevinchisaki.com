@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useShaderMode } from "@/components/project-card/use-shader-mode";
 
 type Reading = { average: number; slowest: number; pixelRatio: number };
 
@@ -14,6 +15,7 @@ const WINDOW_MS = 1000;
 export function FpsReadout() {
   const [reading, setReading] = useState<Reading>();
   const [webgpu, setWebgpu] = useState<boolean>();
+  const mode = useShaderMode();
 
   useEffect(() => {
     let request = 0;
@@ -65,6 +67,10 @@ export function FpsReadout() {
       <Row
         label="WebGPU"
         value={webgpu === undefined ? undefined : webgpu ? "yes" : "no, posters only"}
+      />
+      <Row
+        label="Live shaders"
+        value={mode === "all" ? "every card" : "focused card"}
       />
     </dl>
   );
