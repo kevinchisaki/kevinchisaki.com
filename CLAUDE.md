@@ -17,7 +17,8 @@ hiring manager is reading the source (they will be — this repo is public).
 - pnpm (never npm or yarn in this repo)
 - Tailwind CSS v4; design tokens live as CSS custom properties in
   `src/styles/tokens.css`, mirrored from the Paper file "Portfolio 2027", and are
-  exposed to Tailwind via `@theme`. `/dev/tokens` shows them all (noindex)
+  exposed to Tailwind via `@theme`. `/dev/tokens` shows them all and
+  `/dev/components` shows shared components with their states (both noindex)
 - Fonts: Inter (temporary stand-in for ATC Arquette until its web license) and
   Roboto Mono, loaded only in `src/styles/fonts.ts`
 - Base UI for interactive primitives in the core site
