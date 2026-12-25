@@ -9,11 +9,8 @@ import {
 } from "motion/react";
 import { type PointerEvent, type RefObject, useRef } from "react";
 import { cardTiltSpring, glareSpring } from "@/config/motion";
-import { useMediaQuery } from "@/lib/use-media-query";
+import { HOVER_QUERY, useMediaQuery } from "@/lib/use-media-query";
 import { type Box, type Point, pointOnBox, tiltAt } from "./tilt";
-
-/** Devices whose pointer can rest on a card without pressing it. */
-export const HOVER_QUERY = "(hover: hover) and (pointer: fine)";
 
 /** Where the highlight rests when it may not move: the upper part of the card. */
 const RESTING_LIGHT: Point = { x: 0, y: -0.6 };
