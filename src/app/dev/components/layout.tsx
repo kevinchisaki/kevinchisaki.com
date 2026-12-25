@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageNavToggle } from "@/components/ui/page-nav-toggle";
 import { getProjectCards } from "@/lib/content";
 import { CardFocusDemo } from "./card-focus-demo";
+import { CarouselControlsDemo } from "./carousel-controls-demo";
 import { StateSamples } from "./state-samples";
 import { ViewSwitchDemo } from "./view-switch-demo";
 
@@ -47,6 +48,10 @@ export default async function ComponentsLayout({
       <Section id="toggle-icon" title="Page Nav Toggle - Icon">
         <ViewSwitchDemo />
         <StateSamples variant="icon" />
+      </Section>
+
+      <Section id="carousel-controls" title="Carousel Controls">
+        <CarouselControlsDemo />
       </Section>
 
       <Section id="project-card" title="Project Card">
