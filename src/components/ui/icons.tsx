@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-/* 24px icons from the Paper Component Sheet. Decorative: label the control. */
+/* Icons from the Paper Component Sheet. Decorative: label the control. */
 
 function Icon(props: ComponentProps<"svg">) {
   return (
@@ -29,6 +29,18 @@ export function GridIcon() {
       <path d="M18.25 3.004C19.769 3.004 21 4.235 21 5.754V18.254C21 19.773 19.769 21.004 18.25 21.004H15.75C14.231 21.004 13 19.773 13 18.254V5.754C13 4.235 14.231 3.004 15.75 3.004H18.25Z" />
       <path d="M8.25 13C9.769 13 11 14.231 11 15.75V18.25C11 19.769 9.769 21 8.25 21H5.75C4.231 21 3 19.769 3 18.25V15.75C3 14.231 4.231 13 5.75 13H8.25Z" />
       <path d="M8.25 3C9.769 3 11 4.231 11 5.75V8.25C11 9.769 9.769 11 8.25 11H5.75C4.231 11 3 9.769 3 8.25V5.75C3 4.231 4.231 3 5.75 3H8.25Z" />
+    </Icon>
+  );
+}
+
+/** Up-right arrow in a disc; the arrow is a cutout. Sized by `className`. */
+export function ArrowDiscIcon({ className }: { className?: string }) {
+  return (
+    <Icon viewBox="0 0 56 56" className={className}>
+      <path
+        fillRule="evenodd"
+        d="M56 28C56 12.536 43.464 0 28 0 12.535 0 0 12.536 0 28 0 43.464 12.535 56 28 56 43.464 56 56 43.464 56 28ZM39.2 19.6C39.2 18.053 37.947 16.8 36.4 16.8 36.4 16.8 22.4 16.8 22.4 16.8 20.853 16.8 19.6 18.053 19.6 19.6 19.6 21.147 20.853 22.4 22.4 22.4 22.4 22.4 29.641 22.4 29.641 22.4 29.641 22.4 17.62 34.42 17.62 34.42 16.527 35.514 16.527 37.286 17.62 38.38 18.714 39.473 20.486 39.473 21.579 38.38 21.579 38.38 33.6 26.359 33.6 26.359 33.6 26.359 33.6 33.6 33.6 33.6 33.6 35.147 34.853 36.4 36.4 36.4 37.947 36.4 39.2 35.147 39.2 33.6 39.2 33.6 39.2 19.6 39.2 19.6Z"
+      />
     </Icon>
   );
 }
