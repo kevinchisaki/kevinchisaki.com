@@ -1,0 +1,44 @@
+import type { Transition } from "motion/react";
+
+/*
+ * The site's motion language: a quick settle with, at most, a small friendly
+ * overshoot. Every spring lives here so components can't drift apart.
+ *
+ * `visualDuration` springs keep the speed of whatever they interrupt, so a
+ * flick carries into its snap. Reduced motion is handled where they are used.
+ */
+
+/** Moving the carousel: buttons, arrow keys, clicks and swipes. */
+export const carouselSpring = {
+  type: "spring",
+  visualDuration: 0.35,
+  bounce: 0.15,
+} as const satisfies Transition;
+
+/** The focused card growing as it takes the center. */
+export const cardScaleSpring = {
+  type: "spring",
+  visualDuration: 0.3,
+  bounce: 0.2,
+} as const satisfies Transition;
+
+/** Cards flying between the carousel and the grid. */
+export const viewSwitchSpring = {
+  type: "spring",
+  visualDuration: 0.45,
+  bounce: 0.12,
+} as const satisfies Transition;
+
+/** PageNavToggle's pill. No overshoot: it would poke out of its track. */
+export const toggleSpring = {
+  type: "spring",
+  duration: 0.2,
+  bounce: 0,
+} as const satisfies Transition;
+
+/** Buttons shrinking under a press. */
+export const pressSpring = {
+  type: "spring",
+  visualDuration: 0.15,
+  bounce: 0,
+} as const satisfies Transition;
