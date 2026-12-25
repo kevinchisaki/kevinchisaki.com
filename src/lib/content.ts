@@ -4,6 +4,13 @@ import { readdir } from "node:fs/promises";
 import path from "node:path";
 import type { MDXContent } from "mdx/types";
 import { cacheLife } from "next/cache";
+import { craftCard } from "@content/craft/card";
+import {
+  byOrder,
+  parseWorkMeta,
+  type ProjectCardData,
+  type WorkMeta,
+} from "./project-meta";
 
 /*
  * Loader for PUBLIC MDX content (content/work, content/craft).
@@ -16,16 +23,6 @@ import { cacheLife } from "next/cache";
  * literal per collection so the bundler can only ever pick up files from
  * those two folders — never content/gated.
  */
-
-export type WorkMeta = {
-  title: string;
-  summary: string;
-  role: string;
-  year: number;
-  outcomes: string[];
-  /** True when the case study has an access-checked body. */
-  gated: boolean;
-};
 
 export type CraftMeta = {
   title: string;
@@ -47,13 +44,16 @@ type MdxModule<C extends Collection> = {
 const CONTENT_DIR = path.join(process.cwd(), "content");
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-function importEntry<C extends Collection>(
+async function importEntry<C extends Collection>(
   collection: C,
   slug: string,
 ): Promise<MdxModule<C>> {
   switch (collection) {
-    case "work":
-      return import(`@content/work/${slug}.mdx`);
+    case "work": {
+      const entry = await import(`@content/work/${slug}.mdx`);
+      parseWorkMeta(slug, entry.metadata);
+      return entry;
+    }
     case "craft":
       return import(`@content/craft/${slug}.mdx`);
     default:
@@ -72,7 +72,7 @@ export async function getSlugs(collection: Collection): Promise<string[]> {
     .filter((slug) => SLUG_PATTERN.test(slug));
 }
 
-/** All entries in a collection, metadata only, newest first. */
+/** All entries, metadata only: work in card order, craft newest first. */
 export async function getEntries<C extends Collection>(
   collection: C,
 ): Promise<Entry<C>[]> {
@@ -85,7 +85,7 @@ export async function getEntries<C extends Collection>(
       return { ...metadata, slug };
     }),
   );
-  return entries.sort(byNewest);
+  return entries.sort(compareEntries);
 }
 
 /** One entry with its MDX body, or null if the slug doesn't exist. */
@@ -102,10 +102,29 @@ export async function getEntry<C extends Collection>(
   return { meta: { ...metadata, slug }, Content };
 }
 
-function sortKey(meta: WorkMeta | CraftMeta): string {
-  return "date" in meta ? meta.date : String(meta.year);
+/** Every card in the project carousel, in order, ending with Craft. */
+export async function getProjectCards(): Promise<ProjectCardData[]> {
+  const entries = await getEntries("work");
+  const projects = entries.map(
+    ({ slug, title, blurb, badge, kind, theme, order }) => ({
+      slug,
+      href: `/work/${slug}`,
+      title,
+      blurb,
+      badge,
+      kind,
+      theme,
+      order,
+    }),
+  );
+  return [...projects, craftCard].sort(byOrder);
 }
 
-function byNewest(a: WorkMeta | CraftMeta, b: WorkMeta | CraftMeta): number {
-  return sortKey(b).localeCompare(sortKey(a));
+function compareEntries(
+  a: WorkMeta | CraftMeta,
+  b: WorkMeta | CraftMeta,
+): number {
+  if ("order" in a && "order" in b) return byOrder(a, b);
+  if ("date" in a && "date" in b) return b.date.localeCompare(a.date);
+  return 0;
 }

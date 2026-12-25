@@ -22,7 +22,7 @@ export async function generateMetadata({
   if (!entry) return {};
   return {
     title: entry.meta.title,
-    description: entry.meta.summary,
+    description: entry.meta.blurb,
     // Gated projects stay out of search entirely, front door included.
     ...(entry.meta.gated && { robots: { index: false, follow: false } }),
   };
@@ -47,21 +47,31 @@ export default async function WorkEntryPage({
     <article className="flex max-w-measure flex-col gap-8">
       <header className="flex flex-col gap-2">
         <h1 className="text-display">{meta.title}</h1>
-        <p className="text-lead text-fg-muted">{meta.summary}</p>
+        <p className="text-lead text-fg-muted">{meta.blurb}</p>
       </header>
 
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-        <dt className="text-fg-muted">Role</dt>
-        <dd>{meta.role}</dd>
-        <dt className="text-fg-muted">Year</dt>
-        <dd>{meta.year}</dd>
-      </dl>
+      {(meta.role || meta.year) && (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+          {meta.role && (
+            <>
+              <dt className="text-fg-muted">Role</dt>
+              <dd>{meta.role}</dd>
+            </>
+          )}
+          {meta.year && (
+            <>
+              <dt className="text-fg-muted">Year</dt>
+              <dd>{meta.year}</dd>
+            </>
+          )}
+        </dl>
+      )}
 
       <div className="flex flex-col gap-4">
         <Content />
       </div>
 
-      {meta.outcomes.length > 0 && (
+      {meta.outcomes && meta.outcomes.length > 0 && (
         <section aria-labelledby="outcomes" className="flex flex-col gap-2">
           <h2 id="outcomes" className="text-title">
             Outcomes
