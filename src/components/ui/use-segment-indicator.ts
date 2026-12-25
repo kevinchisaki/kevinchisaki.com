@@ -13,6 +13,9 @@ import { type Span, unionSpan } from "./page-nav-toggle.utils";
 
 const SPRING = { type: "spring", duration: 0.2, bounce: 0 } as const;
 
+/** How long a lifted press waits for its click before giving up. */
+const CLICK_TIMEOUT_MS = 350;
+
 /**
  * Drives one pill behind a row of segments. It rests on `selected`, stretches
  * to cover the pressed segment while a pointer is down, and springs to the new
@@ -22,6 +25,7 @@ export function useSegmentIndicator(selected: string | null) {
   const trackRef = useRef<HTMLDivElement>(null);
   const segments = useRef(new Map<string, HTMLElement>());
   const placed = useRef(false);
+  const clickTimeout = useRef<number | undefined>(undefined);
   const [pressed, setPressed] = useState<string | null>(null);
   const [measured, setMeasured] = useState(false);
   const reducedMotion = useReducedMotion();
@@ -70,7 +74,17 @@ export function useSegmentIndicator(selected: string | null) {
     return () => observer.disconnect();
   }, []);
 
-  const release = () => setPressed(null);
+  useEffect(() => () => window.clearTimeout(clickTimeout.current), []);
+
+  const stopWaitingForClick = () => {
+    window.clearTimeout(clickTimeout.current);
+    clickTimeout.current = undefined;
+  };
+
+  const release = () => {
+    stopWaitingForClick();
+    setPressed(null);
+  };
 
   return {
     trackRef,
@@ -95,9 +109,19 @@ export function useSegmentIndicator(selected: string | null) {
         if (target.hasPointerCapture(event.pointerId)) {
           target.releasePointerCapture(event.pointerId);
         }
+        stopWaitingForClick();
         setPressed(id);
       },
-      onPointerLeave: release,
+      // A long press can end without a click, so don't wait for one forever.
+      onPointerUp: () => {
+        stopWaitingForClick();
+        clickTimeout.current = window.setTimeout(release, CLICK_TIMEOUT_MS);
+      },
+      // Lifting a finger also fires pointerleave, a few frames before the
+      // click on iOS. Only a pointer that slid off while down ends the press.
+      onPointerLeave: () => {
+        if (clickTimeout.current === undefined) release();
+      },
       onPointerCancel: release,
       // Click, not pointerup, ends the press: it lands together with the new
       // selection, so the pill never heads back to the old one in between.
