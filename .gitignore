@@ -43,3 +43,6 @@ next-env.d.ts
 
 # Gated/NDA content — never commit
 content/gated/
+
+# local review screenshots
+/.screenshots/
