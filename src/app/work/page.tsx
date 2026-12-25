@@ -19,10 +19,8 @@ export default async function WorkPage() {
               <h2 className="text-title">
                 <Link href={`/work/${entry.slug}`}>{entry.title}</Link>
               </h2>
-              <p className="text-fg-muted">{entry.summary}</p>
-              <p className="text-body text-fg-muted">
-                {entry.role}, {entry.year}
-              </p>
+              <p className="text-fg-muted">{entry.blurb}</p>
+              <p className="text-mono text-fg-muted">{entry.badge}</p>
             </article>
           </li>
         ))}
