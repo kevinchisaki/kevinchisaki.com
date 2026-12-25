@@ -5,6 +5,8 @@ code quality, accessibility, and motion craft are all on display. Build like a
 hiring manager is reading the source (they will be — this repo is public).
 
 ## Sections
+- **Home** (`/`) — intro and every project, as a carousel or grid. This is the
+  "Work" tab; `/work` redirects here.
 - **Work** — case studies. Most are under NDA: each gets a public "front door"
   (teaser, role, outcomes, "Have a code?") and a gated body only viewers with a
   valid access code see.
@@ -37,7 +39,9 @@ src/components/     shared UI (ui/ = primitives, site/ = layout pieces)
 src/styles/         tokens.css, fonts.ts (the only place typefaces load)
 src/components/project-card/  ProjectCard, its shader policy and per-project colors
 src/components/shaders/       card shaders exported from the Shaders app
+src/components/project-carousel/  the home page's carousel and grid
 src/config/shaders.ts         which cards run live shaders, and at what density
+src/config/motion.ts          every spring on the site, as named presets
 src/lib/            helpers (content loading, gated content)
 src/lib/access/     access codes: hashing, cookie, Redis store, getAccess/canView
 src/app/unlock/     resume links: /unlock?key=<code>&next=/work/<slug>
@@ -50,7 +54,7 @@ content/gated/      gitignored locally; production source is a private repo/stor
 
 ## Project cards
 - Each `content/work/<slug>.mdx` exports `metadata`: `title`, `blurb`, `badge`,
-  `kind`, `theme` (card text color), `order` and `gated`, plus optional `role`,
+  `kind`, `theme` (card text color), `position` and `gated`, plus optional `role`,
   `year` and `outcomes`. The filename is the slug. `src/lib/project-meta.ts`
   checks it, so a missing or invalid required field fails the build.
 - A card layers its poster, then the live shader once ready, then content. The
@@ -63,6 +67,14 @@ content/gated/      gitignored locally; production source is a private repo/stor
   overwrites that, so add it back. Re-export the poster when the artwork changes.
 - `src/config/shaders.ts` is the only place to set the rendering mode and pixel
   ratio cap. The cap needs `shaders` 5.2.1 or later.
+
+## Project carousel
+- `position` is a card's place on a timeline: 0 is focused on load, past work
+  counts down to the left, side quests count up to the right. Two cards can't share one.
+- One motion value holds the carousel's position, and each card derives its place
+  from it (`ring.ts`, pure and tested). Move it with `useCarousel`; never clone cards.
+- Stack and Grid render the same seven elements, so shaders never restart.
+- Below 768px CSS lists the cards, whatever the saved view.
 
 ## Gated access model
 - Kevin creates one code per company (`pnpm code:create "Acme" --projects a,b --days 60`).
@@ -93,13 +105,14 @@ If a task would break any of these, stop and ask.
 - Colors: use roles (`bg-background`, `text-fg`, `text-fg-muted`, `border-border`,
   `bg-accent` …), not palette steps like `zinc-700`. The site is dark-only.
   zinc-500 and darker fail contrast on the background: never use them for text.
-- Type is role-based: `text-display`, `text-title`, `text-lead`, `text-body`,
+- Type is role-based: `text-display`, `text-title`, `text-intro`, `text-lead`, `text-body`,
   `text-label`, `text-mono`. Each sets size, line height and weight together.
   Never set a raw size, `font-semibold`, or a font family (`Inter`) in a component;
   a typeface swap must stay a one-file change in `src/styles/fonts.ts`.
   If a design needs a style the roles don't cover, ask before adding a role.
 - Every interactive element works by keyboard, has visible focus, correct roles/labels.
 - Respect `prefers-reduced-motion` in every animation.
+- Springs come from `src/config/motion.ts`; never write one inline.
 - Server Components by default; add `"use client"` only where interaction needs it.
 - Small, focused components. No new dependencies without saying why.
 - Craft experiments are self-contained in their own route folder and lazy-loaded.
