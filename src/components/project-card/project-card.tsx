@@ -1,0 +1,94 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowDiscIcon } from "@/components/ui/icons";
+import type { ProjectCardData } from "@/lib/project-meta";
+import { CardShader } from "./card-shader";
+import { cardVisuals } from "./card-visuals";
+
+type ProjectCardProps = {
+  card: ProjectCardData;
+  /** Set by the carousel. Only matters when shaderConfig.mode is "focused". */
+  focused?: boolean;
+};
+
+/**
+ * One project as a single link. Artwork is layered poster, live shader, then
+ * content, so there is always something behind the text.
+ *
+ * `id` and `data-slug` are stable per project, for a future card-to-page
+ * transition to hook into.
+ */
+export function ProjectCard({ card, focused = false }: ProjectCardProps) {
+  const id = `card-${card.slug}`;
+  const isCraft = card.kind === "craft";
+
+  return (
+    <Link
+      id={id}
+      data-slug={card.slug}
+      href={card.href}
+      aria-labelledby={`${id}-title`}
+      aria-describedby={`${id}-blurb`}
+      className={`relative isolate block h-98.5 w-70.5 shrink-0 overflow-hidden rounded-xl bg-surface ${
+        card.theme === "dark" ? "text-zinc-950" : "text-fg"
+      } ${isCraft ? "" : "shadow-card"}`}
+    >
+      {!isCraft && <Artwork slug={card.slug} focused={focused} />}
+      <div className="relative flex h-full flex-col justify-between p-6.5">
+        <div className="flex items-center justify-between">
+          {isCraft ? (
+            <ArrowDiscIcon className="size-14 text-border" />
+          ) : (
+            <Masthead slug={card.slug} badge={card.badge} />
+          )}
+        </div>
+        <div className="flex flex-col gap-1">
+          <h3 id={`${id}-title`} className="text-title">
+            {card.title}
+          </h3>
+          <p
+            id={`${id}-blurb`}
+            className={`text-body ${isCraft ? "text-fg-muted" : ""}`}
+          >
+            {card.blurb}
+          </p>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+function Artwork({ slug, focused }: { slug: string; focused: boolean }) {
+  return (
+    <>
+      <Image
+        src={`/cards/${slug}.webp`}
+        alt=""
+        fill
+        sizes="282px"
+        className="object-cover"
+      />
+      <CardShader slug={slug} focused={focused} />
+      <span
+        aria-hidden
+        className={`absolute inset-0 rounded-xl border-2 ${cardVisuals[slug]?.border ?? "border-border"}`}
+      />
+    </>
+  );
+}
+
+function Masthead({ slug, badge }: { slug: string; badge?: string }) {
+  const visuals = cardVisuals[slug];
+  return (
+    <>
+      {visuals && <visuals.Logo />}
+      {badge && (
+        <p
+          className={`ml-auto rounded-full px-3 py-1 text-mono outline-1 ${visuals?.badge ?? "outline-border"}`}
+        >
+          {badge}
+        </p>
+      )}
+    </>
+  );
+}
