@@ -23,7 +23,8 @@ hiring manager is reading the source (they will be — this repo is public).
   `/dev/components` shows shared components with their states (both noindex)
 - Fonts: ATC Arquette and Roboto Mono, loaded only in `src/styles/fonts.ts`.
   Arquette is licensed: never commit, convert or subset its files. They live in a
-  private Vercel Blob store and `pnpm fonts` downloads them before dev and build
+  private Vercel Blob store and `pnpm fonts` downloads them before dev and build.
+  Roboto Mono is open source and committed in `src/assets/roboto-mono/`
 - Base UI for interactive primitives in the core site
 - UI SDK (Vercel Labs, beta) ONLY inside `src/app/craft/**` experiments
 - Motion for animation

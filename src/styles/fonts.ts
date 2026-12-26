@@ -1,4 +1,3 @@
-import { Roboto_Mono } from "next/font/google";
 import localFont from "next/font/local";
 
 /*
@@ -9,6 +8,9 @@ import localFont from "next/font/local";
  * ATC Arquette is licensed, so its files aren't in this public repo:
  * scripts/fetch-fonts.mts downloads them before each build. Its license also
  * rules out converting or subsetting them. The design uses these two weights.
+ *
+ * Roboto Mono is open source (OFL), so its Latin variable font is committed.
+ * Nothing is fetched from Google Fonts, so builds work without it.
  */
 const sans = localFont({
   variable: "--font-face-sans",
@@ -27,9 +29,10 @@ const sans = localFont({
   display: "swap",
 });
 
-const mono = Roboto_Mono({
+const mono = localFont({
   variable: "--font-face-mono",
-  subsets: ["latin"],
+  src: "../assets/roboto-mono/roboto-mono-latin.woff2",
+  weight: "100 700",
   display: "swap",
 });
 
