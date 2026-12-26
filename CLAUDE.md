@@ -21,8 +21,9 @@ hiring manager is reading the source (they will be — this repo is public).
   `src/styles/tokens.css`, mirrored from the Paper file "Portfolio 2027", and are
   exposed to Tailwind via `@theme`. `/dev/tokens` shows them all and
   `/dev/components` shows shared components with their states (both noindex)
-- Fonts: Inter (temporary stand-in for ATC Arquette until its web license) and
-  Roboto Mono, loaded only in `src/styles/fonts.ts`
+- Fonts: ATC Arquette and Roboto Mono, loaded only in `src/styles/fonts.ts`.
+  Arquette is licensed: never commit, convert or subset its files. They live in a
+  private Vercel Blob store and `pnpm fonts` downloads them before dev and build
 - Base UI for interactive primitives in the core site
 - UI SDK (Vercel Labs, beta) ONLY inside `src/app/craft/**` experiments
 - Motion for animation
@@ -46,6 +47,7 @@ src/lib/            helpers (content loading, gated content)
 src/lib/access/     access codes: hashing, cookie, Redis store, getAccess/canView
 src/app/unlock/     resume links: /unlock?key=<code>&next=/work/<slug>
 scripts/code.mts    admin CLI: pnpm code:create | code:list | code:revoke | code:views
+scripts/fetch-fonts.mts  downloads the licensed webfonts (gitignored)
 content/work/       PUBLIC front-door MDX only
 content/craft/      notes for each playground experiment; card.ts is the Craft card
 public/cards/       project card posters, <slug>.webp
@@ -107,7 +109,7 @@ If a task would break any of these, stop and ask.
   zinc-500 and darker fail contrast on the background: never use them for text.
 - Type is role-based: `text-display`, `text-title`, `text-intro`, `text-lead`, `text-body`,
   `text-label`, `text-mono`. Each sets size, line height and weight together.
-  Never set a raw size, `font-semibold`, or a font family (`Inter`) in a component;
+  Never set a raw size, `font-semibold`, or a font family (`Arquette`) in a component;
   a typeface swap must stay a one-file change in `src/styles/fonts.ts`.
   If a design needs a style the roles don't cover, ask before adding a role.
 - Every interactive element works by keyboard, has visible focus, correct roles/labels.

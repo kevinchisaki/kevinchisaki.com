@@ -44,5 +44,8 @@ next-env.d.ts
 # Gated/NDA content — never commit
 content/gated/
 
+# Licensed webfonts: this repo is public, so the files stay out of it
+/src/assets/fonts/
+
 # local review screenshots
 /.screenshots/
