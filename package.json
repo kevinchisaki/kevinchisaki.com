@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "fonts": "node --env-file-if-exists=.env.local --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/fetch-fonts.mts",
+    "predev": "pnpm fonts",
     "dev": "next dev",
+    "prebuild": "pnpm fonts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -34,6 +37,7 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vercel/blob": "^3.0.1",
     "agentation": "^3.1.2",
     "dialkit": "^3.0.1",
     "eslint": "^10",

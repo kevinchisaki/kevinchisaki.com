@@ -40,7 +40,7 @@ const TYPE_SAMPLES: Record<string, { className: string; sample: string; use: str
 const FAMILY: Record<string, string> = {
   mono: "Roboto Mono",
 };
-const SANS_FAMILY = "Inter (stand-in for ATC Arquette)";
+const SANS_FAMILY = "ATC Arquette";
 
 /** Every color and type token next to its specs, to compare with Paper. */
 export default async function TokensPage() {
