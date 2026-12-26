@@ -7,7 +7,7 @@ export default async function HomePage() {
 
   return (
     // Spans the whole window, so cards run off its edges.
-    <div className="col-span-full! -mx-6 flex flex-col gap-12.5">
+    <div className="col-span-full! -mx-6 flex flex-col gap-12.5 md:gap-18.5">
       <div className="flex justify-center px-6">
         <Intro />
       </div>
