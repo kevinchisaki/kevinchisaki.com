@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { CopyEmailButton } from "@/components/ui/copy-email-button";
 import { IconLink } from "@/components/ui/icon-button";
-import { ArrowRightIcon, PersonIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, EnvelopeIcon, LinkedInIcon, PersonIcon } from "@/components/ui/icons";
 import { PageNavToggle } from "@/components/ui/page-nav-toggle";
+import { contact } from "@/config/contact";
 import { getProjectCards } from "@/lib/content";
 import { CardFocusDemo } from "./card-focus-demo";
 import { CarouselControlsDemo } from "./carousel-controls-demo";
@@ -67,6 +69,25 @@ export default async function ComponentsLayout({
 
       <Section id="icon-button" title="Icon Button - Carousel">
         <IconButtonSamples variant="ring" icon={<ArrowRightIcon />} />
+      </Section>
+
+      <Section id="icon-link-solid" title="Icon Link - Social">
+        <div className="flex">
+          <IconLink
+            href={contact.linkedin}
+            label="LinkedIn"
+            icon={<LinkedInIcon />}
+            variant="solid"
+          />
+        </div>
+        <IconButtonSamples variant="solid" icon={<LinkedInIcon />} />
+      </Section>
+
+      <Section id="copy-email" title="Copy Email Button">
+        <div className="flex">
+          <CopyEmailButton email={contact.email} />
+        </div>
+        <IconButtonSamples variant="solid" icon={<EnvelopeIcon />} />
       </Section>
 
       <Section id="carousel-controls" title="Carousel Controls and Page Dots">

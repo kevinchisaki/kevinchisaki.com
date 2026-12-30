@@ -10,6 +10,7 @@ const PRESSED = "scale-92";
 const HOVER: Record<IconButtonVariant, string> = {
   ring: "bg-zinc-700/50!",
   "ring-lg": "bg-zinc-700/50!",
+  solid: "bg-zinc-600!",
 };
 
 /** Every state of a variant as a static picture, to compare with Paper. */
