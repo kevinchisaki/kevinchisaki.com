@@ -8,6 +8,7 @@ import {
   useTransform,
 } from "motion/react";
 import type { FocusEvent, MouseEvent } from "react";
+import { gridRingGap } from "@/components/project-card/card-ring.styles";
 import { ProjectCard } from "@/components/project-card/project-card";
 import { cardScaleSpring } from "@/config/motion";
 import type { ProjectCardData } from "@/lib/project-meta";
@@ -112,7 +113,7 @@ export function CarouselCard({
       className={
         view === "stack"
           ? "pointer-events-none absolute inset-x-10 top-0 mx-auto h-102 max-w-79 md:inset-x-auto md:top-6 md:left-1/2 md:mx-0 md:-ml-35.25 md:h-98.5 md:w-70.5"
-          : `h-75 w-full ${card.kind === "craft" ? "md:col-span-2" : ""}`
+          : `h-75 w-full ${gridRingGap} ${card.kind === "craft" ? "md:col-span-2" : ""}`
       }
     >
       <motion.div

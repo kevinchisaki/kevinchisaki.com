@@ -72,9 +72,9 @@ content/gated/      gitignored locally; production source is a private repo/stor
 - Shaders load through `next/dynamic` with `ssr: false`; never import one directly.
   Each forwards `CardShaderProps` to `<Shader>`: re-exporting from the app
   overwrites that, so add it back. Re-export the poster when the artwork changes.
-- On hover a card gets a ring, blue on keyboard focus, and it shrinks under a press
-  (`card-link.tsx`). The link never transforms; only the plate inside
-  it does, or a press near the edge would lose its click.
+- On hover a card gets a ring, 8px away or 6px in the grid, and blue on keyboard focus.
+  Under a press it shrinks (`card-link.tsx`). The link never transforms; only the plate
+  inside it does, or a press near the edge would lose its click.
 - RecovryAI's `lightAngle` follows the mouse. Re-exporting overwrites it; add it back.
 - `src/config/shaders.ts` is the only place to set the rendering mode and pixel
   ratio cap. The cap needs `shaders` 5.2.1 or later.

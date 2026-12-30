@@ -1,11 +1,12 @@
 import Image from "next/image";
-import { cardRingStyles } from "@/components/project-card/card-ring.styles";
+import { cardRingStyles, gridRingGap } from "@/components/project-card/card-ring.styles";
 import { cardPress } from "@/config/motion";
 
 /* Hover, press and focus can't be held open for review, so force them here. */
 const STATES = [
   { name: "Default", ring: "" },
   { name: "Hover", ring: "opacity-100!" },
+  { name: "Hover in the grid", ring: `${gridRingGap} opacity-100!` },
   { name: "Pressed", scale: cardPress.scale, ring: "opacity-100!" },
   { name: "Focus visible", ring: "border-focus! opacity-100!" },
 ];
