@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import Link from "next/link";
-import { pressSpring } from "@/config/motion";
+import { PRESSED_SCALE, pressSpring } from "@/config/motion";
 import { pillLinkStyles } from "./pill-link.styles";
 
 const MotionLink = motion.create(Link);
@@ -12,7 +12,7 @@ export function PillLink({ href, label }: { href: string; label: string }) {
   return (
     <MotionLink
       href={href}
-      whileTap={{ scale: 0.92 }}
+      whileTap={{ scale: PRESSED_SCALE }}
       transition={pressSpring}
       className={pillLinkStyles}
     >

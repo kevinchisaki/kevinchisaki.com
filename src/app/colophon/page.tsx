@@ -45,7 +45,7 @@ const SECTIONS = [
       {
         term: "Motion",
         detail:
-          "The carousel, card tilt and controls. Every spring lives in one file.",
+          "The carousel, cards and controls. Every spring lives in one file.",
       },
       {
         term: "Base UI",

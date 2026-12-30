@@ -72,10 +72,9 @@ content/gated/      gitignored locally; production source is a private repo/stor
 - Shaders load through `next/dynamic` with `ssr: false`; never import one directly.
   Each forwards `CardShaderProps` to `<Shader>`: re-exporting from the app
   overwrites that, so add it back. Re-export the poster when the artwork changes.
-- On hover a card tilts and lights up (`card-tilt.tsx`). The link never transforms;
-  only the plate inside it does, and content gets depth from `Raised`. It runs on
-  motion values, so moving the pointer must not render React.
-- White text needs the light kept off it: recheck contrast after changing the glare.
+- On hover a card gets a ring, blue on keyboard focus, and it shrinks under a press like
+  the icon buttons (`card-link.tsx`). The link never transforms; only the plate inside
+  it does, or a press near the edge would lose its click.
 - RecovryAI's `lightAngle` follows the mouse. Re-exporting overwrites it; add it back.
 - `src/config/shaders.ts` is the only place to set the rendering mode and pixel
   ratio cap. The cap needs `shaders` 5.2.1 or later.
@@ -93,7 +92,7 @@ content/gated/      gitignored locally; production source is a private repo/stor
   is reordered to match the view; the keys keep every card mounted.
 - A card fills its parent, which sets its size: 282×394 in the stack, 408px
   tall and fluid in the deck, 300px tall and fluid in the grid.
-- Cards get `paused` while anything moves, which holds their hover effect.
+- Cards get `paused` while anything moves, which holds off their hover and press.
 - Below 768px the stack is a deck to swipe through (`deck.ts`, pure and tested). It
   runs on the same position, where 0 is the opening card and each layout has its own
   order of slots. CSS picks ring or deck, so the server's HTML is right at any width.

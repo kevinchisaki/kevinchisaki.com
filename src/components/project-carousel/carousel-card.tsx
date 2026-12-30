@@ -32,7 +32,7 @@ type CarouselCardProps = {
   position: MotionValue<number>;
   /** 1 while cards sit on the arc or in the deck, 0 in the grid. */
   spread: MotionValue<number>;
-  /** True while the cards are moving, which holds their hover effect. */
+  /** True while the cards are moving, which holds off their hover and press. */
   inMotion: MotionValue<boolean>;
   switchTransition: Transition;
   /** Set while side cards should come to the center instead of opening. */
