@@ -85,6 +85,8 @@ content/gated/      gitignored locally; production source is a private repo/stor
   counts down to the left, side quests count up to the right. Two cards can't share one.
 - One motion value holds the carousel's position, and each card derives its place
   from it (`ring.ts`, pure and tested). Move it with `useCarousel`; never clone cards.
+- On desktop the dots follow the timeline, so the marked one starts in the middle. In
+  the deck they count from the top card.
 - `gridPosition` is a card's place in the grid, from 1. It differs from the timeline.
 - Stack and Grid render the same seven elements, so shaders never restart. The DOM
   is reordered to match the view; the keys keep every card mounted.
