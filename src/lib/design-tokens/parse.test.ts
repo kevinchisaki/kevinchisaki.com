@@ -81,6 +81,8 @@ describe("the real tokens.css", () => {
       { role: "body", sizePx: 16, lineHeightPx: 24, weight: 400 },
       { role: "label", sizePx: 16, lineHeightPx: 20, weight: 600 },
       { role: "mono", sizePx: 16, lineHeightPx: 20, weight: 400 },
+      { role: "mono-label", sizePx: 14, lineHeightPx: 20, weight: 400 },
+      { role: "mono-tag", sizePx: 12, lineHeightPx: 16, weight: 400 },
     ]);
   });
 

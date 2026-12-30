@@ -76,8 +76,8 @@
   /*
    * Type roles, named by job, not size (Component Sheet → Type Scale).
    * Each utility sets size, line height and weight: use `text-title`, never
-   * a raw size plus `font-semibold`. `text-mono` also sets the mono family
-   * (see the @utility below).
+   * a raw size plus `font-semibold`. The mono roles also set the mono family
+   * (see the @utility rules below).
    */
   --text-*: initial;
   --text-display: 1.75rem; /* 28 / 34 · 600 — the name */
@@ -101,6 +101,12 @@
   --text-mono: 1rem; /* 16 / 20 · 400 · mono — years, tags, codes */
   --text-mono--line-height: 1.25rem;
   --text-mono--font-weight: 400;
+  --text-mono-label: 0.875rem; /* 14 / 20 · 400 · mono — small headings */
+  --text-mono-label--line-height: 1.25rem;
+  --text-mono-label--font-weight: 400;
+  --text-mono-tag: 0.75rem; /* 12 / 16 · 400 · mono — small pills */
+  --text-mono-tag--line-height: 1rem;
+  --text-mono-tag--font-weight: 400;
 
   /* Layout widths (max-w-measure, max-w-page) */
   --container-measure: 65ch;
@@ -113,8 +119,14 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-/* The mono role carries its family, so `text-mono` is the whole style. */
+/* The mono roles carry their family, so `text-mono` is the whole style. */
 @utility text-mono {
+  font-family: var(--font-mono);
+}
+@utility text-mono-label {
+  font-family: var(--font-mono);
+}
+@utility text-mono-tag {
   font-family: var(--font-mono);
 }
 

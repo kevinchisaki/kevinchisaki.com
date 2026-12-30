@@ -123,7 +123,8 @@ If a task would break any of these, stop and ask.
   `bg-accent` …), not palette steps like `zinc-700`. The site is dark-only.
   zinc-500 and darker fail contrast on the background: never use them for text.
 - Type is role-based: `text-display`, `text-title`, `text-intro`, `text-lead`, `text-body`,
-  `text-label`, `text-mono`. Each sets size, line height and weight together.
+  `text-label`, `text-mono`, `text-mono-label`, `text-mono-tag`. Each sets size, line
+  height and weight together.
   Never set a raw size, `font-semibold`, or a font family (`Arquette`) in a component;
   a typeface swap must stay a one-file change in `src/styles/fonts.ts`.
   If a design needs a style the roles don't cover, ask before adding a role.
