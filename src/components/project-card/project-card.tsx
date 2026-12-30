@@ -43,7 +43,7 @@ export function ProjectCard({ card, focused = false, paused }: ProjectCardProps)
         face={!isCraft && <Artwork slug={card.slug} focused={focused} />}
         isDark={card.theme === "light"}
         paused={paused}
-        className={`flex flex-col justify-between p-6.5 @md:p-8.5 ${isCraft ? "" : "shadow-card"}`}
+        className={`flex flex-col justify-between p-6.5 @2xs:p-8.5 ${isCraft ? "" : "shadow-card"}`}
       >
         <Raised by={16} className="flex items-center justify-between">
           {isCraft ? (

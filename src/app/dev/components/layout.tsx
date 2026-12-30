@@ -102,7 +102,14 @@ export default async function ComponentsLayout({
       </Section>
 
       <Section id="carousel-controls" title="Carousel Controls and Page Dots">
-        <CarouselControlsDemo />
+        <CarouselControlsDemo variant="arrows" />
+      </Section>
+
+      <Section id="page-control" title="Page Control - Phones">
+        <p className="max-w-measure text-body text-fg-muted">
+          Tap the left or right half to step, for anyone who can&apos;t swipe.
+        </p>
+        <CarouselControlsDemo variant="dots" />
       </Section>
 
       <Section id="project-card" title="Project Card">

@@ -1,10 +1,17 @@
 "use client";
 
-import { motion, type MotionValue, type Transition, useTransform } from "motion/react";
+import {
+  motion,
+  type MotionStyle,
+  type MotionValue,
+  type Transition,
+  useTransform,
+} from "motion/react";
 import type { FocusEvent, MouseEvent } from "react";
 import { ProjectCard } from "@/components/project-card/project-card";
 import { cardScaleSpring } from "@/config/motion";
 import type { ProjectCardData } from "@/lib/project-meta";
+import { deckDepth, deckTransform, placeInDeck } from "./deck";
 import { fadeAtSeam, placeOnArc, wrapOffset } from "./ring";
 import type { ProjectView } from "./use-view-preference";
 
@@ -15,13 +22,13 @@ type CarouselCardProps = {
   card: ProjectCardData;
   /** Place on the timeline. */
   index: number;
-  /** Place on screen from 0: the timeline's or the grid's. */
+  /** Place on screen from 0: on the timeline, in the deck or in the grid. */
   order: number;
   count: number;
   focused: boolean;
   view: ProjectView;
   position: MotionValue<number>;
-  /** 1 while cards sit on the arc, 0 in the grid. */
+  /** 1 while cards sit on the arc or in the deck, 0 in the grid. */
   spread: MotionValue<number>;
   /** True while the cards are moving, which holds their hover effect. */
   inMotion: MotionValue<boolean>;
@@ -31,9 +38,10 @@ type CarouselCardProps = {
 };
 
 /**
- * One card in either view. The outer element sits at the arc's center or in a
+ * One card in either view. The outer element sits at the stack's center or in a
  * grid cell and flies between them; the inner one adds the card's own place on
- * the arc. The card itself never remounts, so its shader keeps running.
+ * the arc, or in the deck on phones. CSS picks between those two, so the server's
+ * HTML is right at any width. The card itself never remounts, so its shader keeps running.
  */
 export function CarouselCard({
   card,
@@ -54,6 +62,23 @@ export function CarouselCard({
   const opacity = useTransform(
     () => 1 - (1 - fadeAtSeam(offset.get(), count)) * spread.get(),
   );
+
+  const depth = useTransform(() => deckDepth(index - position.get(), count));
+  const zIndex = useTransform(() => count - Math.ceil(depth.get()));
+  const deckPlace = useTransform(() =>
+    deckTransform(placeInDeck(depth.get()), spread.get()),
+  );
+  const deckOpacity = useTransform(
+    () => 1 - (1 - placeInDeck(depth.get()).opacity) * spread.get(),
+  );
+
+  const style: MotionStyle & Record<`--${string}`, MotionValue> = {
+    x,
+    y,
+    opacity,
+    "--deck-transform": deckPlace,
+    "--deck-opacity": deckOpacity,
+  };
 
   const handleClick = (event: MouseEvent) => {
     const opensElsewhere =
@@ -78,23 +103,21 @@ export function CarouselCard({
       aria-label={`${order + 1} of ${count}`}
       onClickCapture={handleClick}
       onFocus={handleFocus}
+      style={{ zIndex }}
       // Centers the resting card in a stage as tall as the focused one. All
       // seven boxes overlap there, so only the cards inside take the pointer.
-      className={`h-75 w-full ${
+      className={
         view === "stack"
-          ? "pointer-events-none md:absolute md:top-6 md:left-1/2 md:-ml-35.25 md:h-98.5 md:w-70.5"
-          : card.kind === "craft"
-            ? "md:col-span-2"
-            : ""
-      }`}
+          ? "pointer-events-none absolute inset-x-10 top-0 mx-auto h-102 max-w-79 md:inset-x-auto md:top-6 md:left-1/2 md:mx-0 md:-ml-35.25 md:h-98.5 md:w-70.5"
+          : `h-75 w-full ${card.kind === "craft" ? "md:col-span-2" : ""}`
+      }
     >
       <motion.div
         initial={false}
         animate={{ scale: focused && view === "stack" ? FOCUSED_SCALE : 1 }}
         transition={cardScaleSpring}
-        style={{ x, y, opacity }}
-        // Small screens list the cards, before and after hydration.
-        className="pointer-events-auto size-full max-md:transform-none! max-md:opacity-100!"
+        style={style}
+        className="pointer-events-auto size-full origin-bottom max-md:transform-(--deck-transform)! max-md:opacity-(--deck-opacity)! md:origin-center"
       >
         <ProjectCard card={card} focused={focused} paused={inMotion} />
       </motion.div>
