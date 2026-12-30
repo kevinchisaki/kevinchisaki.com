@@ -72,8 +72,8 @@ content/gated/      gitignored locally; production source is a private repo/stor
 - Shaders load through `next/dynamic` with `ssr: false`; never import one directly.
   Each forwards `CardShaderProps` to `<Shader>`: re-exporting from the app
   overwrites that, so add it back. Re-export the poster when the artwork changes.
-- On hover a card gets a ring, blue on keyboard focus, and it shrinks under a press like
-  the icon buttons (`card-link.tsx`). The link never transforms; only the plate inside
+- On hover a card gets a ring, blue on keyboard focus, and it shrinks under a press
+  (`card-link.tsx`). The link never transforms; only the plate inside
   it does, or a press near the edge would lose its click.
 - RecovryAI's `lightAngle` follows the mouse. Re-exporting overwrites it; add it back.
 - `src/config/shaders.ts` is the only place to set the rendering mode and pixel
@@ -138,7 +138,8 @@ If a task would break any of these, stop and ask.
 - Every interactive element works by keyboard, has visible focus, correct roles/labels.
 - Respect `prefers-reduced-motion` in every animation.
 - Springs come from `src/config/motion.ts`; never write one inline. The phone deck's
-  is tuned live in the DialKit panel (`pnpm dev` only), which saves to `swipeDials`.
+  and the card press are tuned live in the DialKit panel (`pnpm dev` only), which saves
+  to `swipeDials` and `cardPressDials`.
 - Server Components by default; add `"use client"` only where interaction needs it.
 - Small, focused components. No new dependencies without saying why.
 - Craft experiments are self-contained in their own route folder and lazy-loaded.
