@@ -17,6 +17,8 @@ const ARC = [
 export type SwipeFeel = {
   /** How far a pointer travels to move by one card, in px. */
   step: number;
+  /** The way to swipe for the next card: 1 is right, -1 is left. */
+  direction: 1 | -1;
   /** Cards per second that turn even a short swipe into a step. */
   flickSpeed: number;
   /** The most cards one swipe can move by. */
@@ -25,6 +27,7 @@ export type SwipeFeel = {
 
 export const RING_SWIPE: SwipeFeel = {
   step: ARC[1].x,
+  direction: -1,
   flickSpeed: 1.2,
   maxSteps: 3,
 };

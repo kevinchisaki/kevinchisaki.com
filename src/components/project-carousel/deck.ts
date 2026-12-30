@@ -4,7 +4,7 @@ import type { SwipeFeel } from "./ring";
  * Phones show the carousel as a deck, in the grid's order from the top down. It
  * runs on the same position as the ring. A card's place depends only on its
  * depth: 0 is on top, 1 and 2 peek out below it, and -1 to 0 is on its way off
- * to the left.
+ * to the right.
  */
 
 /** Resting places from the Paper mockup, for a card 295px wide. */
@@ -27,6 +27,7 @@ const FADE_FROM = 0.6;
 export const DECK_SWIPE: SwipeFeel = {
   // Keeps the card under the finger.
   step: EXIT,
+  direction: 1,
   flickSpeed: 0.6,
   maxSteps: 1,
 };
@@ -48,10 +49,10 @@ type DeckPlace = {
 export function placeInDeck(depth: number): DeckPlace {
   if (depth < 0) {
     return {
-      x: depth * EXIT,
+      x: -depth * EXIT,
       y: 0,
       scale: 1,
-      rotate: depth * EXIT_LEAN,
+      rotate: -depth * EXIT_LEAN,
       opacity: Math.min((1 + depth) / (1 - FADE_FROM), 1),
     };
   }

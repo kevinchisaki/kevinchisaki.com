@@ -97,6 +97,8 @@ content/gated/      gitignored locally; production source is a private repo/stor
 - Below 768px the stack is a deck to swipe through (`deck.ts`, pure and tested). It
   runs on the same position, where 0 is the opening card and each layout has its own
   order of slots. CSS picks ring or deck, so the server's HTML is right at any width.
+- In the deck, swiping right goes to the next card and left goes back. The desktop
+  carousel is the other way around: its cards follow the pointer along the timeline.
 - Phones have no arrows: `PageControl`'s dots step the deck without a swipe. Keep that.
 
 ## Gated access model

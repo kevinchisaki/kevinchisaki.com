@@ -23,6 +23,10 @@ describe("placeInDeck", () => {
     expect(placeInDeck(2)).toMatchObject({ y: 24, scale: 247 / 295, opacity: 1 });
   });
 
+  it("leaves to the right, the way the swipe goes", () => {
+    expect(placeInDeck(-0.5)).toMatchObject({ x: 200, rotate: 4 });
+  });
+
   it("is invisible at both ends, where a card goes from the top to the bottom", () => {
     expect(placeInDeck(-0.9999).opacity).toBeCloseTo(0, 2);
     expect(placeInDeck(COUNT - 1).opacity).toBe(0);
