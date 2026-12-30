@@ -4,6 +4,7 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import {
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
   useLayoutEffect,
   useRef,
   useState,
@@ -15,6 +16,7 @@ import { viewSwitchSpring } from "@/config/motion";
 import type { ProjectCardData } from "@/lib/project-meta";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { CarouselCard } from "./carousel-card";
+import { toIndex } from "./ring";
 import { useCarousel } from "./use-carousel";
 import { type ProjectView, useViewPreference } from "./use-view-preference";
 
@@ -28,8 +30,15 @@ const INSTANT = { duration: 0 };
 /**
  * Every project as a looping carousel or a grid. `cards` run from left to
  * right on the timeline, and the one at position 0 starts in the center.
+ * `nav` sits next to the view switch, above the cards.
  */
-export function ProjectCarousel({ cards }: { cards: ProjectCardData[] }) {
+export function ProjectCarousel({
+  cards,
+  nav,
+}: {
+  cards: ProjectCardData[];
+  nav: ReactNode;
+}) {
   const stageRef = useRef<HTMLDivElement>(null);
   const dragged = useRef(false);
   const reducedMotion = useReducedMotion();
@@ -39,10 +48,11 @@ export function ProjectCarousel({ cards }: { cards: ProjectCardData[] }) {
   const inStack = view === "stack";
   const active = inStack && hasRoom;
 
+  const start = cards.findIndex((card) => card.position === 0);
   const { position, moving, focused, announced, step, focusCard, panHandlers } =
     useCarousel({
       count: cards.length,
-      start: cards.findIndex((card) => card.position === 0),
+      start,
       active,
       stageRef,
     });
@@ -91,58 +101,10 @@ export function ProjectCarousel({ cards }: { cards: ProjectCardData[] }) {
   };
 
   return (
-    <section
-      aria-roledescription="carousel"
-      aria-label="Projects"
-      className="flex flex-col gap-13.5 overflow-x-clip"
-    >
-      <div
-        onKeyDown={handleArrows}
-        onPointerDownCapture={() => {
-          dragged.current = false;
-        }}
-        onClickCapture={swallowDragClick}
-        // The browser's own link dragging would cut a swipe short.
-        onDragStart={(event) => event.preventDefault()}
-      >
-        <motion.div
-          ref={stageRef}
-          {...panHandlers}
-          onPanStart={() => {
-            dragged.current = true;
-            panHandlers?.onPanStart();
-          }}
-          className={`flex flex-col items-center gap-8 ${
-            inStack
-              ? "md:relative md:block md:h-110.5 md:touch-pan-y md:select-none"
-              : "md:grid md:grid-cols-[repeat(2,auto)] md:justify-center lg:grid-cols-[repeat(3,auto)] xl:grid-cols-[repeat(4,auto)]"
-          }`}
-        >
-          {cards.map((card, index) => (
-            <CarouselCard
-              key={card.slug}
-              card={card}
-              index={index}
-              count={cards.length}
-              focused={index === focused}
-              view={view}
-              position={position}
-              spread={spread}
-              inMotion={inMotion}
-              switchTransition={switchTransition}
-              onSelect={active ? () => focusCard(index) : undefined}
-            />
-          ))}
-        </motion.div>
-      </div>
-
-      {/* As wide as the focused card. In the taller grid it stays in reach. */}
-      <div
-        className={`z-10 mx-auto flex w-79 items-center justify-between max-md:hidden ${
-          inStack ? "" : "sticky bottom-6"
-        }`}
-      >
-        <div className="rounded-full bg-background">
+    <div className="flex flex-col">
+      <div className="flex items-center justify-center gap-4 px-6">
+        {/* Small screens only have the list, so there is nothing to switch. */}
+        <div className="max-md:hidden">
           <PageNavToggle
             variant="icon"
             label="View"
@@ -151,15 +113,73 @@ export function ProjectCarousel({ cards }: { cards: ProjectCardData[] }) {
             onValueChange={switchView}
           />
         </div>
-        <div onKeyDown={handleArrows} className={inStack ? "" : "invisible"}>
-          <CarouselControls onPrevious={() => step(-1)} onNext={() => step(1)} />
-        </div>
+        {nav}
       </div>
 
-      <p role="status" className="sr-only">
-        {announced !== null &&
-          `${cards[announced].title}, ${announced + 1} of ${cards.length}`}
-      </p>
-    </section>
+      <section
+        aria-roledescription="carousel"
+        aria-label="Projects"
+        className={`flex flex-col gap-16 overflow-x-clip pt-8 ${inStack ? "md:pt-16" : ""}`}
+      >
+        <div
+          onKeyDown={handleArrows}
+          onPointerDownCapture={() => {
+            dragged.current = false;
+          }}
+          onClickCapture={swallowDragClick}
+          // The browser's own link dragging would cut a swipe short.
+          onDragStart={(event) => event.preventDefault()}
+        >
+          <motion.div
+            ref={stageRef}
+            {...panHandlers}
+            onPanStart={() => {
+              dragged.current = true;
+              panHandlers?.onPanStart();
+            }}
+            className={`flex flex-col items-center gap-8 ${
+              inStack
+                ? "md:relative md:block md:h-110.5 md:touch-pan-y md:select-none"
+                : "md:grid md:grid-cols-[repeat(2,auto)] md:justify-center lg:grid-cols-[repeat(3,auto)] xl:grid-cols-[repeat(4,auto)]"
+            }`}
+          >
+            {cards.map((card, index) => (
+              <CarouselCard
+                key={card.slug}
+                card={card}
+                index={index}
+                count={cards.length}
+                focused={index === focused}
+                view={view}
+                position={position}
+                spread={spread}
+                inMotion={inMotion}
+                switchTransition={switchTransition}
+                onSelect={active ? () => focusCard(index) : undefined}
+              />
+            ))}
+          </motion.div>
+        </div>
+
+        {inStack && (
+          <div
+            onKeyDown={handleArrows}
+            className="z-10 flex justify-center max-md:hidden"
+          >
+            <CarouselControls
+              count={cards.length}
+              current={toIndex(focused - start, cards.length)}
+              onPrevious={() => step(-1)}
+              onNext={() => step(1)}
+            />
+          </div>
+        )}
+
+        <p role="status" className="sr-only">
+          {announced !== null &&
+            `${cards[announced].title}, ${announced + 1} of ${cards.length}`}
+        </p>
+      </section>
+    </div>
   );
 }
