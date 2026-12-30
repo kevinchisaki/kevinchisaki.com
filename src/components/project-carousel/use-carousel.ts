@@ -79,7 +79,8 @@ export function useCarousel({
   };
 
   const onWheelStep = useEffectEvent((by: number) => {
-    step(by);
+    // Scrolling right is a swipe to the left.
+    step(-by * feel.direction);
   });
 
   useEffect(() => {
@@ -97,8 +98,8 @@ export function useCarousel({
     return () => stage.removeEventListener("wheel", onWheel);
   }, [active, stageRef]);
 
-  /** Pointer travel in cards. Swiping left goes on to the next one. */
-  const toCards = (px: number) => -px / feel.step;
+  /** Pointer travel in cards, positive toward the next one. */
+  const toCards = (px: number) => (px / feel.step) * feel.direction;
 
   const panHandlers = {
     onPanStart: () => {
