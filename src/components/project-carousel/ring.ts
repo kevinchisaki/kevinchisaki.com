@@ -1,6 +1,7 @@
 /*
- * The carousel is a ring. A position is any real number: whole numbers rest on
- * a card, and going past either end keeps counting, so nothing ever rewinds.
+ * The carousel is a ring. A position is any real number: 0 is the card it opens
+ * on, whole numbers rest on a card, and going past either end keeps counting, so
+ * nothing ever rewinds.
  * A card's place depends only on its offset from the current position.
  */
 
@@ -16,8 +17,6 @@ const ARC = [
 export type SwipeFeel = {
   /** How far a pointer travels to move by one card, in px. */
   step: number;
-  /** Which way the next card lies on the timeline. */
-  direction: 1 | -1;
   /** Cards per second that turn even a short swipe into a step. */
   flickSpeed: number;
   /** The most cards one swipe can move by. */
@@ -26,7 +25,6 @@ export type SwipeFeel = {
 
 export const RING_SWIPE: SwipeFeel = {
   step: ARC[1].x,
-  direction: 1,
   flickSpeed: 1.2,
   maxSteps: 3,
 };
@@ -37,7 +35,12 @@ const SWIPE_PROJECTION = 0.15;
 /** Cards are gone this far before the seam: about one frame at full speed. */
 const SEAM_MARGIN = 0.15;
 
-/** The card index a position rests on. */
+/** The timeline as seen from the card at `start`: to its right, then around. */
+export function toRingOrder<Card>(timeline: readonly Card[], start: number): Card[] {
+  return [...timeline.slice(start), ...timeline.slice(0, start)];
+}
+
+/** The slot a position rests on: 0 is the card the carousel opens on. */
 export function toIndex(position: number, count: number): number {
   return ((Math.round(position) % count) + count) % count;
 }

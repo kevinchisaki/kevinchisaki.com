@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -17,8 +18,8 @@ import { viewSwitchSpring } from "@/config/motion";
 import { type ProjectCardData, toGridOrder } from "@/lib/project-meta";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { CarouselCard } from "./carousel-card";
-import { DECK_SWIPE, toDeckOrder } from "./deck";
-import { RING_SWIPE, toIndex } from "./ring";
+import { DECK_SWIPE } from "./deck";
+import { RING_SWIPE, toRingOrder } from "./ring";
 import { useCarousel } from "./use-carousel";
 import { type ProjectView, useViewPreference } from "./use-view-preference";
 
@@ -32,7 +33,8 @@ const INSTANT = { duration: 0 };
 /**
  * Every project as a looping stack or a grid. The stack is a carousel, or on
  * phones a deck to swipe through. `cards` run from left to right on the
- * timeline, and the one at position 0 starts in the center.
+ * timeline, and the one at position 0 starts in the center. The deck follows
+ * the grid's order instead.
  * `nav` sits next to the view switch, above the cards.
  */
 export function ProjectCarousel({
@@ -49,20 +51,44 @@ export function ProjectCarousel({
   const hasRoom = useMediaQuery("(min-width: 48rem)");
   const [view, setView] = useViewPreference();
   const inStack = view === "stack";
-  const start = cards.findIndex((card) => card.position === 0);
+  const ring = toRingOrder(
+    cards,
+    cards.findIndex((card) => card.position === 0),
+  );
+  const deck = toGridOrder(cards);
+  /** Cards by the position they rest at. */
+  const slots = hasRoom ? ring : deck;
   // The DOM follows what is on screen, so Tab and screen readers do too. Keys
   // keep each card mounted through the move, and its shader running.
-  const stackOrder = hasRoom ? cards : toDeckOrder(cards, start);
-  const ordered = inStack ? stackOrder : toGridOrder(cards);
+  const ordered = inStack && hasRoom ? cards : deck;
 
-  const { position, moving, focused, announced, step, focusCard, panHandlers } =
-    useCarousel({
-      count: cards.length,
-      start,
-      feel: hasRoom ? RING_SWIPE : DECK_SWIPE,
-      active: inStack,
-      stageRef,
-    });
+  const {
+    position,
+    moving,
+    focused,
+    announced,
+    step,
+    jumpTo,
+    focusCard,
+    panHandlers,
+  } = useCarousel({
+    count: cards.length,
+    feel: hasRoom ? RING_SWIPE : DECK_SWIPE,
+    active: inStack,
+    stageRef,
+  });
+
+  // Turning a phone can swap ring and deck. Stay on the same card.
+  const keepFocusedCard = useEffectEvent((from: ProjectCardData[]) => {
+    const slot = slots.indexOf(from[focused]);
+    if (slot !== focused) jumpTo(slot);
+  });
+  const hadRoom = useRef(hasRoom);
+  useLayoutEffect(() => {
+    if (hadRoom.current === hasRoom) return;
+    hadRoom.current = hasRoom;
+    keepFocusedCard(hasRoom ? deck : ring);
+  });
 
   // A saved view appears in place; only switching by hand is animated.
   const [hasSwitched, setHasSwitched] = useState(false);
@@ -95,7 +121,7 @@ export function ProjectCarousel({
     // Focus on a card follows the center; on a button it stays put.
     if (stageRef.current?.contains(document.activeElement)) {
       stageRef.current
-        .querySelector<HTMLElement>(`[data-slug="${cards[next].slug}"]`)
+        .querySelector<HTMLElement>(`[data-slug="${slots[next].slug}"]`)
         ?.focus({ preventScroll: true });
     }
   };
@@ -149,21 +175,22 @@ export function ProjectCarousel({
             }`}
           >
             {ordered.map((card, order) => {
-              const index = cards.indexOf(card);
+              const slot = slots.indexOf(card);
               return (
                 <CarouselCard
                   key={card.slug}
                   card={card}
-                  index={index}
+                  ringSlot={ring.indexOf(card)}
+                  deckSlot={deck.indexOf(card)}
                   order={order}
                   count={cards.length}
-                  focused={index === focused}
+                  focused={slot === focused}
                   view={view}
                   position={position}
                   spread={spread}
                   inMotion={inMotion}
                   switchTransition={switchTransition}
-                  onSelect={inStack ? () => focusCard(index) : undefined}
+                  onSelect={inStack ? () => focusCard(slot) : undefined}
                 />
               );
             })}
@@ -179,7 +206,7 @@ export function ProjectCarousel({
               <CarouselControls
                 count={cards.length}
                 // In timeline order, so the dots move the way the cards do.
-                current={focused}
+                current={cards.indexOf(slots[focused])}
                 onPrevious={() => step(-1)}
                 onNext={() => step(1)}
               />
@@ -188,7 +215,7 @@ export function ProjectCarousel({
             <div className="-my-4.5 md:hidden">
               <PageControl
                 count={cards.length}
-                current={toIndex(start - focused, cards.length)}
+                current={focused}
                 onPrevious={() => step(-1)}
                 onNext={() => step(1)}
               />
@@ -198,7 +225,7 @@ export function ProjectCarousel({
 
         <p role="status" className="sr-only">
           {announced !== null &&
-            `${cards[announced].title}, ${ordered.indexOf(cards[announced]) + 1} of ${cards.length}`}
+            `${slots[announced].title}, ${ordered.indexOf(slots[announced]) + 1} of ${cards.length}`}
         </p>
       </section>
     </div>
