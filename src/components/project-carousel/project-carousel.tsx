@@ -19,6 +19,7 @@ import { type ProjectCardData, toGridOrder } from "@/lib/project-meta";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { CarouselCard } from "./carousel-card";
 import { DECK_SWIPE } from "./deck";
+import { EdgeFades } from "./edge-fades";
 import { RING_SWIPE, toRingOrder } from "./ring";
 import { useCarousel } from "./use-carousel";
 import { type ProjectView, useViewPreference } from "./use-view-preference";
@@ -150,7 +151,7 @@ export function ProjectCarousel({
       <section
         aria-roledescription="carousel"
         aria-label="Projects"
-        className={`flex flex-col gap-16 overflow-x-clip pt-8 ${inStack ? "md:pt-16" : ""}`}
+        className={`relative flex flex-col gap-16 overflow-x-clip pt-8 ${inStack ? "md:pt-16" : ""}`}
       >
         <div
           onKeyDown={handleArrows}
@@ -197,6 +198,9 @@ export function ProjectCarousel({
             })}
           </motion.div>
         </div>
+
+        {/* Leaves with the arc when the cards fly to the grid. */}
+        <EdgeFades opacity={spread} />
 
         {inStack && (
           <div
