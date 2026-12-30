@@ -1,10 +1,10 @@
 import type { SwipeFeel } from "./ring";
 
 /*
- * Phones show the carousel as a deck. It runs on the same position as the
- * ring, but backwards: the next card down is one step into the past, so the
- * deck opens on recent work. A card's place depends only on its depth: 0 is on
- * top, 1 and 2 peek out below it, and -1 to 0 is on its way off to the left.
+ * Phones show the carousel as a deck, in the grid's order from the top down. It
+ * runs on the same position as the ring. A card's place depends only on its
+ * depth: 0 is on top, 1 and 2 peek out below it, and -1 to 0 is on its way off
+ * to the left.
  */
 
 /** Resting places from the Paper mockup, for a card 295px wide. */
@@ -27,19 +27,13 @@ const FADE_FROM = 0.6;
 export const DECK_SWIPE: SwipeFeel = {
   // Keeps the card under the finger.
   step: EXIT,
-  direction: -1,
   flickSpeed: 0.6,
   maxSteps: 1,
 };
 
-/** Cards from the top of the deck down, given the timeline and its start. */
-export function toDeckOrder<Card>(cards: readonly Card[], start: number): Card[] {
-  return cards.map((_, depth) => cards.at((start - depth) % cards.length)!);
-}
-
 /** A card's depth. It leaves at -1 and comes back in at the bottom. */
 export function deckDepth(offset: number, count: number): number {
-  const depth = ((-offset % count) + count) % count;
+  const depth = ((offset % count) + count) % count;
   return depth > count - 1 ? depth - count : depth;
 }
 

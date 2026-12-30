@@ -13,9 +13,7 @@ import { createWheelSwipe } from "./wheel-swipe";
 
 type CarouselOptions = {
   count: number;
-  /** Index focused on load. */
-  start: number;
-  /** How far and which way a swipe moves; differs between ring and deck. */
+  /** How swipes behave; differs between ring and deck. */
   feel: SwipeFeel;
   /** False in the grid; every input is ignored. */
   active: boolean;
@@ -29,19 +27,18 @@ type CarouselOptions = {
  */
 export function useCarousel({
   count,
-  start,
   feel,
   active,
   stageRef,
 }: CarouselOptions) {
   const reducedMotion = useReducedMotion();
-  const position = useMotionValue(start);
+  const position = useMotionValue(0);
   /** True from the start of a drag or a step until the cards come to rest. */
   const moving = useMotionValue(false);
   // Where it is heading. A ref, because inputs can outpace renders.
-  const target = useRef(start);
+  const target = useRef(0);
   const pan = useRef({ start: 0, origin: 0 });
-  const [focused, setFocused] = useState(start);
+  const [focused, setFocused] = useState(0);
   /** The last card a visitor moved to; null until they do. */
   const [announced, setAnnounced] = useState<number | null>(null);
 
@@ -62,8 +59,16 @@ export function useCarousel({
     return index;
   };
 
-  /** 1 is the next card, whichever way it lies on the timeline. */
-  const step = (by: number) => moveTo(target.current + by * feel.direction);
+  const step = (by: number) => moveTo(target.current + by);
+
+  /** Rests on a slot at once and in silence, for when the cards trade slots. */
+  const jumpTo = (slot: number) => {
+    position.jump(slot);
+    moving.set(false);
+    target.current = slot;
+    setFocused(slot);
+    setAnnounced(null);
+  };
 
   const focusCard = (index: number) => {
     if (index === toIndex(target.current, count)) return;
@@ -90,7 +95,7 @@ export function useCarousel({
   }, [active, stageRef]);
 
   /** Pointer travel in cards. Swiping left goes on to the next one. */
-  const toCards = (px: number) => (-px / feel.step) * feel.direction;
+  const toCards = (px: number) => -px / feel.step;
 
   const panHandlers = {
     onPanStart: () => {
@@ -121,6 +126,7 @@ export function useCarousel({
     focused,
     announced,
     step,
+    jumpTo,
     focusCard,
     panHandlers: active ? panHandlers : undefined,
   };

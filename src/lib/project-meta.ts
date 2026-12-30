@@ -13,7 +13,7 @@ export type WorkMeta = {
    * down to the left and side quests count up to the right.
    */
   position: number;
-  /** Place in the grid and the small-screen list, counted from 1. */
+  /** Place in the grid and the phone deck, counted from 1. */
   gridPosition: number;
   /** True when the case study has an access-checked body. */
   gated: boolean;

@@ -87,15 +87,16 @@ content/gated/      gitignored locally; production source is a private repo/stor
   from it (`ring.ts`, pure and tested). Move it with `useCarousel`; never clone cards.
 - On desktop the dots follow the timeline, so the marked one starts in the middle. In
   the deck they count from the top card.
-- `gridPosition` is a card's place in the grid, from 1. It differs from the timeline.
+- `gridPosition` is a card's place in the grid and the phone deck, from 1. It differs
+  from the timeline: Craft comes last.
 - Stack and Grid render the same seven elements, so shaders never restart. The DOM
   is reordered to match the view; the keys keep every card mounted.
 - A card fills its parent, which sets its size: 282×394 in the stack, 408px
   tall and fluid in the deck, 300px tall and fluid in the grid.
 - Cards get `paused` while anything moves, which holds their hover effect.
 - Below 768px the stack is a deck to swipe through (`deck.ts`, pure and tested). It
-  runs on the same position backwards, so the next card is one step into the past.
-  CSS picks ring or deck, so the server's HTML is right at any width.
+  runs on the same position, where 0 is the opening card and each layout has its own
+  order of slots. CSS picks ring or deck, so the server's HTML is right at any width.
 - Phones have no arrows: `PageControl`'s dots step the deck without a swipe. Keep that.
 
 ## Gated access model

@@ -20,8 +20,10 @@ const FOCUSED_SCALE = 316 / 282;
 
 type CarouselCardProps = {
   card: ProjectCardData;
-  /** Place on the timeline. */
-  index: number;
+  /** Steps from the opening card to this one on the ring. */
+  ringSlot: number;
+  /** The same, in the deck. */
+  deckSlot: number;
   /** Place on screen from 0: on the timeline, in the deck or in the grid. */
   order: number;
   count: number;
@@ -45,7 +47,8 @@ type CarouselCardProps = {
  */
 export function CarouselCard({
   card,
-  index,
+  ringSlot,
+  deckSlot,
   order,
   count,
   focused,
@@ -56,14 +59,14 @@ export function CarouselCard({
   switchTransition,
   onSelect,
 }: CarouselCardProps) {
-  const offset = useTransform(() => wrapOffset(index - position.get(), count));
+  const offset = useTransform(() => wrapOffset(ringSlot - position.get(), count));
   const x = useTransform(() => placeOnArc(offset.get()).x * spread.get());
   const y = useTransform(() => placeOnArc(offset.get()).y * spread.get());
   const opacity = useTransform(
     () => 1 - (1 - fadeAtSeam(offset.get(), count)) * spread.get(),
   );
 
-  const depth = useTransform(() => deckDepth(index - position.get(), count));
+  const depth = useTransform(() => deckDepth(deckSlot - position.get(), count));
   const zIndex = useTransform(() => count - Math.ceil(depth.get()));
   const deckPlace = useTransform(() =>
     deckTransform(placeInDeck(depth.get()), spread.get()),

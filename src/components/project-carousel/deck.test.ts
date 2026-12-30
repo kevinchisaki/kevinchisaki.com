@@ -1,24 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { deckDepth, deckTransform, placeInDeck, toDeckOrder } from "./deck";
+import { deckDepth, deckTransform, placeInDeck } from "./deck";
 
 const COUNT = 7;
 
-describe("toDeckOrder", () => {
-  it("starts on the focused card and goes back in time, then around", () => {
-    expect(toDeckOrder(["a", "b", "c", "d", "e"], 2)).toEqual(["c", "b", "a", "e", "d"]);
-  });
-});
-
 describe("deckDepth", () => {
-  it("puts earlier cards deeper", () => {
-    expect([0, -1, -2, 1].map((offset) => deckDepth(offset, COUNT))).toEqual([
+  it("puts later cards deeper", () => {
+    expect([0, 1, 2, -1].map((offset) => deckDepth(offset, COUNT))).toEqual([
       0, 1, 2, 6,
     ]);
   });
 
   it("goes below zero only while a card is leaving", () => {
-    expect(deckDepth(0.25, COUNT)).toBe(-0.25);
-    expect(deckDepth(COUNT + 0.25, COUNT)).toBe(-0.25);
+    expect(deckDepth(-0.25, COUNT)).toBe(-0.25);
+    expect(deckDepth(-COUNT - 0.25, COUNT)).toBe(-0.25);
   });
 });
 

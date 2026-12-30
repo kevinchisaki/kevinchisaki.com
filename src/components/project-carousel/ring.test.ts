@@ -7,10 +7,17 @@ import {
   RING_SWIPE,
   snapSwipe,
   toIndex,
+  toRingOrder,
   wrapOffset,
 } from "./ring";
 
 const COUNT = 7;
+
+describe("toRingOrder", () => {
+  it("starts on the focused card and goes right, then around", () => {
+    expect(toRingOrder(["a", "b", "c", "d", "e"], 2)).toEqual(["c", "d", "e", "a", "b"]);
+  });
+});
 
 describe("toIndex", () => {
   it("wraps past both ends", () => {
@@ -83,6 +90,6 @@ describe("snapSwipe", () => {
   });
 
   it("deals one card at a time from the deck", () => {
-    expect(snapSwipe({ origin: 3, position: 2.8, speed: -40, feel: DECK_SWIPE })).toBe(2);
+    expect(snapSwipe({ origin: 3, position: 3.2, speed: 40, feel: DECK_SWIPE })).toBe(4);
   });
 });
