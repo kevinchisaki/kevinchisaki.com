@@ -3,7 +3,7 @@
 import { motion, type MotionValue, useMotionValue, useMotionValueEvent } from "motion/react";
 import Link from "next/link";
 import { type ComponentProps, type ReactNode, useState } from "react";
-import { PRESSED_SCALE, pressSpring } from "@/config/motion";
+import { cardPress } from "@/config/motion";
 import { cardRingStyles } from "./card-ring.styles";
 
 const MotionLink = motion.create(Link);
@@ -50,8 +50,8 @@ export function CardLink({
     >
       <motion.div
         initial={false}
-        animate={{ scale: isPressed && !isHeld ? PRESSED_SCALE : 1 }}
-        transition={pressSpring}
+        animate={{ scale: isPressed && !isHeld ? cardPress.scale : 1 }}
+        transition={cardPress.spring}
         className={`pointer-events-none relative size-full rounded-xl ${plateClassName}`}
       >
         <span

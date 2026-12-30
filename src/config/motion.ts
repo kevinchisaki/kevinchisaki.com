@@ -49,7 +49,7 @@ export const toggleSpring = {
   bounce: 0,
 } as const satisfies Transition;
 
-/** How far buttons and cards shrink under a press. */
+/** How far buttons shrink under a press. */
 export const PRESSED_SCALE = 0.92;
 
 /** The shrink itself. */
@@ -58,3 +58,19 @@ export const pressSpring = {
   visualDuration: 0.15,
   bounce: 0,
 } as const satisfies Transition;
+
+/** The DialKit panel's dials for a card's press. Saved the same way as `swipeDials`. */
+export const cardPressDials = {
+  /** Value, then the slider's min, max and step. */
+  scale: [0.92, 0.8, 1, 0.005],
+  spring: { type: "spring", visualDuration: 0.15, bounce: 0 },
+} satisfies {
+  scale: [value: number, min: number, max: number, step: number];
+  spring: Transition;
+};
+
+/** A project card shrinking under a press. */
+export const cardPress = {
+  scale: cardPressDials.scale[0],
+  spring: { ...cardPressDials.spring } satisfies Transition,
+};
