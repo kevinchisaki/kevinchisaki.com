@@ -17,8 +17,8 @@ export function Intro() {
             who&nbsp;sweats the&nbsp;details.
           </span>{" "}
           <span className="block">
-            Obsessed about building accessible&nbsp;tools, systems&nbsp;thinking,
-            and honing&nbsp;craft.
+            Obsessed about building accessible&nbsp;tools, storytelling,
+            systems&nbsp;thinking, and crafting delightful&nbsp;products.
           </span>
         </p>
       </div>
