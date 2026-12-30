@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { IconLink } from "@/components/ui/icon-button";
+import { ArrowRightIcon, PersonIcon } from "@/components/ui/icons";
 import { PageNavToggle } from "@/components/ui/page-nav-toggle";
 import { getProjectCards } from "@/lib/content";
 import { CardFocusDemo } from "./card-focus-demo";
 import { CarouselControlsDemo } from "./carousel-controls-demo";
+import { IconButtonSamples } from "./icon-button-samples";
 import { StateSamples } from "./state-samples";
 import { ViewSwitchDemo } from "./view-switch-demo";
 
@@ -50,7 +53,23 @@ export default async function ComponentsLayout({
         <StateSamples variant="icon" />
       </Section>
 
-      <Section id="carousel-controls" title="Carousel Controls">
+      <Section id="icon-link" title="Icon Link - About">
+        <div className="flex">
+          <IconLink
+            href="/about"
+            label="About"
+            icon={<PersonIcon />}
+            variant="ring-lg"
+          />
+        </div>
+        <IconButtonSamples variant="ring-lg" icon={<PersonIcon />} />
+      </Section>
+
+      <Section id="icon-button" title="Icon Button - Carousel">
+        <IconButtonSamples variant="ring" icon={<ArrowRightIcon />} />
+      </Section>
+
+      <Section id="carousel-controls" title="Carousel Controls and Page Dots">
         <CarouselControlsDemo />
       </Section>
 

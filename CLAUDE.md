@@ -5,8 +5,9 @@ code quality, accessibility, and motion craft are all on display. Build like a
 hiring manager is reading the source (they will be — this repo is public).
 
 ## Sections
-- **Home** (`/`) — intro and every project, as a carousel or grid. This is the
-  "Work" tab; `/work` redirects here.
+- **Home** (`/`) — intro and every project, as a carousel or grid; `/work`
+  redirects here. The view switch and the About button sit under the intro. Other
+  pages get the KC logo at the top, which links back here.
 - **Work** — case studies. Most are under NDA: each gets a public "front door"
   (teaser, role, outcomes, "Have a code?") and a gated body only viewers with a
   valid access code see.

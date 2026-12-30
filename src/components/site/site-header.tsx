@@ -1,15 +1,18 @@
-import { PageNavToggle } from "@/components/ui/page-nav-toggle";
+"use client";
 
-const NAV_ITEMS = [
-  // The home page is the work index, so case studies belong to it.
-  { href: "/", label: "Work", owns: ["/work"] },
-  { href: "/about", label: "About" },
-] as const;
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { KCLogo } from "@/components/logos/kc";
 
+/** The way back home. The home page has the same logo in its intro instead. */
 export function SiteHeader() {
+  if (usePathname() === "/") return null;
+
   return (
-    <header className="flex justify-center px-6 pt-6">
-      <PageNavToggle variant="text" items={NAV_ITEMS} />
+    <header className="flex justify-center px-6 pt-8 md:pt-16">
+      <Link href="/" aria-label="Kevin Chisaki, home" className="rounded-full">
+        <KCLogo />
+      </Link>
     </header>
   );
 }
