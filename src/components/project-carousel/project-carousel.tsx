@@ -11,12 +11,14 @@ import {
 } from "react";
 import { CarouselControls } from "@/components/ui/carousel-controls";
 import { GridIcon, StackIcon } from "@/components/ui/icons";
+import { PageControl } from "@/components/ui/page-control";
 import { PageNavToggle } from "@/components/ui/page-nav-toggle";
 import { viewSwitchSpring } from "@/config/motion";
 import { type ProjectCardData, toGridOrder } from "@/lib/project-meta";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { CarouselCard } from "./carousel-card";
-import { toIndex } from "./ring";
+import { DECK_SWIPE, toDeckOrder } from "./deck";
+import { RING_SWIPE, toIndex } from "./ring";
 import { useCarousel } from "./use-carousel";
 import { type ProjectView, useViewPreference } from "./use-view-preference";
 
@@ -28,8 +30,9 @@ const VIEWS = [
 const INSTANT = { duration: 0 };
 
 /**
- * Every project as a looping carousel or a grid. `cards` run from left to
- * right on the timeline, and the one at position 0 starts in the center.
+ * Every project as a looping stack or a grid. The stack is a carousel, or on
+ * phones a deck to swipe through. `cards` run from left to right on the
+ * timeline, and the one at position 0 starts in the center.
  * `nav` sits next to the view switch, above the cards.
  */
 export function ProjectCarousel({
@@ -42,21 +45,22 @@ export function ProjectCarousel({
   const stageRef = useRef<HTMLDivElement>(null);
   const dragged = useRef(false);
   const reducedMotion = useReducedMotion();
-  // Matches Tailwind's md. Below it, CSS stacks the cards in a plain list.
+  // Matches Tailwind's md. Below it, CSS turns the ring into a deck.
   const hasRoom = useMediaQuery("(min-width: 48rem)");
   const [view, setView] = useViewPreference();
   const inStack = view === "stack";
-  const active = inStack && hasRoom;
+  const start = cards.findIndex((card) => card.position === 0);
   // The DOM follows what is on screen, so Tab and screen readers do too. Keys
   // keep each card mounted through the move, and its shader running.
-  const ordered = active ? cards : toGridOrder(cards);
+  const stackOrder = hasRoom ? cards : toDeckOrder(cards, start);
+  const ordered = inStack ? stackOrder : toGridOrder(cards);
 
-  const start = cards.findIndex((card) => card.position === 0);
   const { position, moving, focused, announced, step, focusCard, panHandlers } =
     useCarousel({
       count: cards.length,
       start,
-      active,
+      feel: hasRoom ? RING_SWIPE : DECK_SWIPE,
+      active: inStack,
       stageRef,
     });
 
@@ -83,7 +87,7 @@ export function ProjectCarousel({
   };
 
   const handleArrows = (event: KeyboardEvent) => {
-    if (!active || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (!inStack || event.metaKey || event.ctrlKey || event.altKey) return;
     const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!by) return;
     event.preventDefault();
@@ -91,8 +95,8 @@ export function ProjectCarousel({
     // Focus on a card follows the center; on a button it stays put.
     if (stageRef.current?.contains(document.activeElement)) {
       stageRef.current
-        .querySelectorAll("a")
-        [next]?.focus({ preventScroll: true });
+        .querySelector<HTMLElement>(`[data-slug="${cards[next].slug}"]`)
+        ?.focus({ preventScroll: true });
     }
   };
 
@@ -106,16 +110,13 @@ export function ProjectCarousel({
   return (
     <div className="flex flex-col">
       <div className="flex items-center justify-center gap-4 px-6">
-        {/* Small screens only have the list, so there is nothing to switch. */}
-        <div className="max-md:hidden">
-          <PageNavToggle
-            variant="icon"
-            label="View"
-            items={VIEWS}
-            value={view}
-            onValueChange={switchView}
-          />
-        </div>
+        <PageNavToggle
+          variant="icon"
+          label="View"
+          items={VIEWS}
+          value={view}
+          onValueChange={switchView}
+        />
         {nav}
       </div>
 
@@ -140,10 +141,11 @@ export function ProjectCarousel({
               dragged.current = true;
               panHandlers?.onPanStart();
             }}
-            className={`flex flex-col gap-4 ${
+            // Isolated, so the deck's z-indexes stay in here.
+            className={`isolate ${
               inStack
-                ? "max-md:px-4 md:relative md:block md:h-110.5 md:touch-pan-y md:select-none"
-                : "mx-auto w-full max-w-grid px-4 md:grid md:grid-cols-2 xl:px-0"
+                ? "relative h-102 touch-pan-y select-none md:h-110.5"
+                : "mx-auto flex w-full max-w-grid flex-col gap-4 px-4 md:grid md:grid-cols-2 xl:px-0"
             }`}
           >
             {ordered.map((card, order) => {
@@ -161,7 +163,7 @@ export function ProjectCarousel({
                   spread={spread}
                   inMotion={inMotion}
                   switchTransition={switchTransition}
-                  onSelect={active ? () => focusCard(index) : undefined}
+                  onSelect={inStack ? () => focusCard(index) : undefined}
                 />
               );
             })}
@@ -171,20 +173,31 @@ export function ProjectCarousel({
         {inStack && (
           <div
             onKeyDown={handleArrows}
-            className="z-10 flex justify-center max-md:hidden"
+            className="z-10 flex justify-center"
           >
-            <CarouselControls
-              count={cards.length}
-              current={toIndex(focused - start, cards.length)}
-              onPrevious={() => step(-1)}
-              onNext={() => step(1)}
-            />
+            <div className="max-md:hidden">
+              <CarouselControls
+                count={cards.length}
+                current={toIndex(focused - start, cards.length)}
+                onPrevious={() => step(-1)}
+                onNext={() => step(1)}
+              />
+            </div>
+            {/* The dots keep their place; only the tap area is taller. */}
+            <div className="-my-4.5 md:hidden">
+              <PageControl
+                count={cards.length}
+                current={toIndex(start - focused, cards.length)}
+                onPrevious={() => step(-1)}
+                onNext={() => step(1)}
+              />
+            </div>
           </div>
         )}
 
         <p role="status" className="sr-only">
           {announced !== null &&
-            `${cards[announced].title}, ${announced + 1} of ${cards.length}`}
+            `${cards[announced].title}, ${ordered.indexOf(cards[announced]) + 1} of ${cards.length}`}
         </p>
       </section>
     </div>

@@ -8,14 +8,16 @@ import {
 } from "motion/react";
 import { type RefObject, useEffect, useEffectEvent, useRef, useState } from "react";
 import { carouselSpring } from "@/config/motion";
-import { CARD_STEP, nearestPosition, snapSwipe, toIndex } from "./ring";
+import { nearestPosition, snapSwipe, type SwipeFeel, toIndex } from "./ring";
 import { createWheelSwipe } from "./wheel-swipe";
 
 type CarouselOptions = {
   count: number;
   /** Index focused on load. */
   start: number;
-  /** False while the cards aren't on the ring; every input is ignored. */
+  /** How far and which way a swipe moves; differs between ring and deck. */
+  feel: SwipeFeel;
+  /** False in the grid; every input is ignored. */
   active: boolean;
   /** Listens for sideways trackpad scrolling. */
   stageRef: RefObject<HTMLElement | null>;
@@ -25,7 +27,13 @@ type CarouselOptions = {
  * The carousel's position and everything that moves it. All motion runs on
  * one value, so a new input takes over mid-flight and keeps the speed.
  */
-export function useCarousel({ count, start, active, stageRef }: CarouselOptions) {
+export function useCarousel({
+  count,
+  start,
+  feel,
+  active,
+  stageRef,
+}: CarouselOptions) {
   const reducedMotion = useReducedMotion();
   const position = useMotionValue(start);
   /** True from the start of a drag or a step until the cards come to rest. */
@@ -54,7 +62,8 @@ export function useCarousel({ count, start, active, stageRef }: CarouselOptions)
     return index;
   };
 
-  const step = (by: number) => moveTo(target.current + by);
+  /** 1 is the next card, whichever way it lies on the timeline. */
+  const step = (by: number) => moveTo(target.current + by * feel.direction);
 
   const focusCard = (index: number) => {
     if (index === toIndex(target.current, count)) return;
@@ -80,6 +89,9 @@ export function useCarousel({ count, start, active, stageRef }: CarouselOptions)
     return () => stage.removeEventListener("wheel", onWheel);
   }, [active, stageRef]);
 
+  /** Pointer travel in cards. Swiping left goes on to the next one. */
+  const toCards = (px: number) => (-px / feel.step) * feel.direction;
+
   const panHandlers = {
     onPanStart: () => {
       position.stop();
@@ -87,7 +99,7 @@ export function useCarousel({ count, start, active, stageRef }: CarouselOptions)
       pan.current = { start: position.get(), origin: target.current };
     },
     onPan: (_: PointerEvent, { offset }: PanInfo) => {
-      const next = pan.current.start - offset.x / CARD_STEP;
+      const next = pan.current.start + toCards(offset.x);
       position.set(next);
       setFocused(toIndex(next, count));
     },
@@ -96,7 +108,8 @@ export function useCarousel({ count, start, active, stageRef }: CarouselOptions)
         snapSwipe({
           origin: pan.current.origin,
           position: position.get(),
-          speed: -velocity.x / CARD_STEP,
+          speed: toCards(velocity.x),
+          feel,
         }),
       );
     },

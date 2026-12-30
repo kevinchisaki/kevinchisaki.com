@@ -12,14 +12,27 @@ const ARC = [
   { x: 1007, y: 168 },
 ];
 
-/** How far a pointer travels to move the carousel by one card. */
-export const CARD_STEP = ARC[1].x;
+/** How a swipe turns into steps. */
+export type SwipeFeel = {
+  /** How far a pointer travels to move by one card, in px. */
+  step: number;
+  /** Which way the next card lies on the timeline. */
+  direction: 1 | -1;
+  /** Cards per second that turn even a short swipe into a step. */
+  flickSpeed: number;
+  /** The most cards one swipe can move by. */
+  maxSteps: number;
+};
+
+export const RING_SWIPE: SwipeFeel = {
+  step: ARC[1].x,
+  direction: 1,
+  flickSpeed: 1.2,
+  maxSteps: 3,
+};
 
 /** Seconds of a swipe's speed that count toward where it lands. */
 const SWIPE_PROJECTION = 0.15;
-/** Cards per second that turn even a short swipe into a step. */
-const FLICK_SPEED = 1.2;
-const MAX_SWIPE = 3;
 
 /** Cards are gone this far before the seam: about one frame at full speed. */
 const SEAM_MARGIN = 0.15;
@@ -69,15 +82,17 @@ export function snapSwipe({
   origin,
   position,
   speed,
+  feel: { flickSpeed, maxSteps },
 }: {
   origin: number;
   position: number;
   speed: number;
+  feel: SwipeFeel;
 }): number {
   const travel = position - origin;
   let steps = Math.round(travel + speed * SWIPE_PROJECTION);
   const isFlick =
-    Math.abs(speed) > FLICK_SPEED && Math.sign(speed) === Math.sign(travel);
+    Math.abs(speed) > flickSpeed && Math.sign(speed) === Math.sign(travel);
   if (steps === 0 && isFlick) steps = Math.sign(speed);
-  return origin + Math.min(Math.max(steps, -MAX_SWIPE), MAX_SWIPE);
+  return origin + Math.min(Math.max(steps, -maxSteps), maxSteps);
 }

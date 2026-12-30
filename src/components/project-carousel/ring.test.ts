@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { DECK_SWIPE } from "./deck";
 import {
   fadeAtSeam,
   nearestPosition,
   placeOnArc,
+  RING_SWIPE,
   snapSwipe,
   toIndex,
   wrapOffset,
@@ -64,19 +66,23 @@ describe("fadeAtSeam", () => {
 
 describe("snapSwipe", () => {
   it("returns after a short, slow drag", () => {
-    expect(snapSwipe({ origin: 3, position: 3.3, speed: 0 })).toBe(3);
+    expect(snapSwipe({ origin: 3, position: 3.3, speed: 0, feel: RING_SWIPE })).toBe(3);
   });
 
   it("moves on after a long drag or a quick flick", () => {
-    expect(snapSwipe({ origin: 3, position: 3.6, speed: 0 })).toBe(4);
-    expect(snapSwipe({ origin: 3, position: 2.9, speed: -2 })).toBe(2);
+    expect(snapSwipe({ origin: 3, position: 3.6, speed: 0, feel: RING_SWIPE })).toBe(4);
+    expect(snapSwipe({ origin: 3, position: 2.9, speed: -2, feel: RING_SWIPE })).toBe(2);
   });
 
   it("stays put when flicked back toward the start", () => {
-    expect(snapSwipe({ origin: 3, position: 3.4, speed: -2 })).toBe(3);
+    expect(snapSwipe({ origin: 3, position: 3.4, speed: -2, feel: RING_SWIPE })).toBe(3);
   });
 
   it("never spins past three cards", () => {
-    expect(snapSwipe({ origin: 3, position: 5, speed: 40 })).toBe(6);
+    expect(snapSwipe({ origin: 3, position: 5, speed: 40, feel: RING_SWIPE })).toBe(6);
+  });
+
+  it("deals one card at a time from the deck", () => {
+    expect(snapSwipe({ origin: 3, position: 2.8, speed: -40, feel: DECK_SWIPE })).toBe(2);
   });
 });

@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
 
+/* Changes on every frame of a swipe; not inheriting it spares the card's contents. */
+@property --deck-transform {
+  syntax: "*";
+  inherits: false;
+}
+
 @layer base {
   html {
     color-scheme: dark;
