@@ -12,6 +12,8 @@ export const iconButtonStyles = {
   ring: `${base} -m-0.5 border-2 border-border bg-background p-3 hover:bg-zinc-700/50`,
   /** The same ring at 56px, as tall as PageNavToggle: page links. */
   "ring-lg": `${base} -m-0.5 border-2 border-border bg-background p-4 hover:bg-zinc-700/50`,
+  /** Solid 40px disc: contact links in the footer. */
+  solid: `${base} bg-zinc-700 p-2 hover:bg-zinc-600`,
 } as const;
 
 export type IconButtonVariant = keyof typeof iconButtonStyles;

@@ -45,6 +45,7 @@ src/components/shaders/       card shaders exported from the Shaders app
 src/components/project-carousel/  the home page's carousel and grid
 src/config/shaders.ts         which cards run live shaders, and at what density
 src/config/motion.ts          every spring on the site, as named presets
+src/config/contact.ts         email and social links in the footer
 src/lib/            helpers (content loading, gated content)
 src/lib/access/     access codes: hashing, cookie, Redis store, getAccess/canView
 src/app/unlock/     resume links: /unlock?key=<code>&next=/work/<slug>

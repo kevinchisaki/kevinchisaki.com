@@ -37,17 +37,20 @@ export function IconButton({
 
 const MotionLink = motion.create(Link);
 
-/** IconButton's look on a link to another page of the site. */
+/** IconButton's look on a link. Links to other sites open in a new tab. */
 export function IconLink({
   label,
   icon,
   variant = "ring",
   href,
 }: SharedProps & { href: string }) {
+  const isExternal = !href.startsWith("/");
+
   return (
     <MotionLink
       href={href}
-      aria-label={label}
+      aria-label={isExternal ? `${label} (opens in a new tab)` : label}
+      {...(isExternal && { target: "_blank", rel: "noopener noreferrer" })}
       {...press}
       className={iconButtonStyles[variant]}
     >
