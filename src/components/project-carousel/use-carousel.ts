@@ -3,11 +3,11 @@
 import {
   animate,
   type PanInfo,
+  type Transition,
   useMotionValue,
   useReducedMotion,
 } from "motion/react";
 import { type RefObject, useEffect, useEffectEvent, useRef, useState } from "react";
-import { carouselSpring } from "@/config/motion";
 import { nearestPosition, snapSwipe, type SwipeFeel, toIndex } from "./ring";
 import { createWheelSwipe } from "./wheel-swipe";
 
@@ -15,6 +15,8 @@ type CarouselOptions = {
   count: number;
   /** How swipes behave; differs between ring and deck. */
   feel: SwipeFeel;
+  /** Settles every move. */
+  spring: Transition;
   /** False in the grid; every input is ignored. */
   active: boolean;
   /** Listens for sideways trackpad scrolling. */
@@ -28,6 +30,7 @@ type CarouselOptions = {
 export function useCarousel({
   count,
   feel,
+  spring,
   active,
   stageRef,
 }: CarouselOptions) {
@@ -54,7 +57,7 @@ export function useCarousel({
       moving.set(true);
       // Doesn't fire for a move that another one interrupts.
       const onComplete = () => moving.set(false);
-      animate(position, next, { ...carouselSpring, onComplete });
+      animate(position, next, { ...spring, onComplete });
     }
     return index;
   };
