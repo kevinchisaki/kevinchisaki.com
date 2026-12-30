@@ -3,11 +3,13 @@ import { CopyEmailButton } from "@/components/ui/copy-email-button";
 import { IconLink } from "@/components/ui/icon-button";
 import { ArrowRightIcon, EnvelopeIcon, LinkedInIcon, PersonIcon } from "@/components/ui/icons";
 import { PageNavToggle } from "@/components/ui/page-nav-toggle";
+import { PillLink } from "@/components/ui/pill-link";
+import { pillLinkStyles } from "@/components/ui/pill-link.styles";
 import { contact } from "@/config/contact";
 import { getProjectCards } from "@/lib/content";
 import { CardFocusDemo } from "./card-focus-demo";
 import { CarouselControlsDemo } from "./carousel-controls-demo";
-import { IconButtonSamples } from "./icon-button-samples";
+import { ControlSamples, IconButtonSamples } from "./icon-button-samples";
 import { StateSamples } from "./state-samples";
 import { ViewSwitchDemo } from "./view-switch-demo";
 
@@ -88,6 +90,15 @@ export default async function ComponentsLayout({
           <CopyEmailButton email={contact.email} />
         </div>
         <IconButtonSamples variant="solid" icon={<EnvelopeIcon />} />
+      </Section>
+
+      <Section id="pill-link" title="Pill Link - Colophon">
+        <div className="flex">
+          <PillLink href="/colophon" label="colophon.md" />
+        </div>
+        <ControlSamples className={pillLinkStyles} hover="bg-zinc-600!">
+          colophon.md
+        </ControlSamples>
       </Section>
 
       <Section id="carousel-controls" title="Carousel Controls and Page Dots">

@@ -1,6 +1,7 @@
 import { CopyEmailButton } from "@/components/ui/copy-email-button";
 import { IconLink } from "@/components/ui/icon-button";
 import { GitHubIcon, LinkedInIcon, XIcon } from "@/components/ui/icons";
+import { PillLink } from "@/components/ui/pill-link";
 import { contact } from "@/config/contact";
 
 const SOCIALS = [
@@ -24,6 +25,7 @@ export function SiteFooter() {
           </li>
         ))}
       </ul>
+      <PillLink href="/colophon" label="colophon.md" />
     </footer>
   );
 }
