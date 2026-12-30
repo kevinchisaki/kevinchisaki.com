@@ -1,18 +1,17 @@
 import type { MotionValue } from "motion/react";
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowDiscIcon } from "@/components/ui/icons";
 import { keepPhrases } from "@/lib/keep-phrases";
 import type { ProjectCardData } from "@/lib/project-meta";
+import { CardLink } from "./card-link";
 import { CardShader } from "./card-shader";
-import { CardTilt, Raised } from "./card-tilt";
 import { cardVisuals } from "./card-visuals";
 
 type ProjectCardProps = {
   card: ProjectCardData;
   /** Set by the carousel. Picks the live card when the shader mode is "focused". */
   focused?: boolean;
-  /** Keeps the card level while true, e.g. as the carousel moves. */
+  /** The card ignores hover and press while true, e.g. as the carousel moves. */
   paused?: MotionValue<boolean>;
 };
 
@@ -29,42 +28,37 @@ export function ProjectCard({ card, focused = false, paused }: ProjectCardProps)
   const isCraft = card.kind === "craft";
 
   return (
-    <Link
+    <CardLink
       id={id}
       data-slug={card.slug}
       href={card.href}
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-blurb`}
-      className={`@container block size-full rounded-xl ${
-        card.theme === "dark" ? "text-zinc-950" : "text-fg"
-      }`}
+      face={!isCraft && <Artwork slug={card.slug} focused={focused} />}
+      paused={paused}
+      className={`@container ${card.theme === "dark" ? "text-zinc-950" : "text-fg"}`}
+      plateClassName={`flex flex-col justify-between p-6.5 @2xs:p-8.5 ${isCraft ? "" : "shadow-card"}`}
     >
-      <CardTilt
-        face={!isCraft && <Artwork slug={card.slug} focused={focused} />}
-        isDark={card.theme === "light"}
-        paused={paused}
-        className={`flex flex-col justify-between p-6.5 @2xs:p-8.5 ${isCraft ? "" : "shadow-card"}`}
-      >
-        <Raised by={16} className="flex items-center justify-between">
-          {isCraft ? (
-            <ArrowDiscIcon className="size-14 text-border" />
-          ) : (
-            <Masthead slug={card.slug} badge={card.badge} />
-          )}
-        </Raised>
-        <Raised by={10} className="flex flex-col gap-1">
-          <h3 id={`${id}-title`} className="text-title">
-            {card.title}
-          </h3>
-          <p
-            id={`${id}-blurb`}
-            className={`text-body text-pretty ${isCraft ? "text-fg-muted" : ""}`}
-          >
-            {keepPhrases(card.blurb)}
-          </p>
-        </Raised>
-      </CardTilt>
-    </Link>
+      {/* Positioned, so the content paints over the face. */}
+      <div className="relative flex items-center justify-between">
+        {isCraft ? (
+          <ArrowDiscIcon className="size-14 text-border" />
+        ) : (
+          <Masthead slug={card.slug} badge={card.badge} />
+        )}
+      </div>
+      <div className="relative flex flex-col gap-1">
+        <h3 id={`${id}-title`} className="text-title">
+          {card.title}
+        </h3>
+        <p
+          id={`${id}-blurb`}
+          className={`text-body text-pretty ${isCraft ? "text-fg-muted" : ""}`}
+        >
+          {keepPhrases(card.blurb)}
+        </p>
+      </div>
+    </CardLink>
   );
 }
 

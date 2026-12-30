@@ -8,6 +8,7 @@ import { pillLinkStyles } from "@/components/ui/pill-link.styles";
 import { contact } from "@/config/contact";
 import { getProjectCards } from "@/lib/content";
 import { CardFocusDemo } from "./card-focus-demo";
+import { CardSamples } from "./card-samples";
 import { CarouselControlsDemo } from "./carousel-controls-demo";
 import { ControlSamples, IconButtonSamples } from "./icon-button-samples";
 import { StateSamples } from "./state-samples";
@@ -114,6 +115,7 @@ export default async function ComponentsLayout({
 
       <Section id="project-card" title="Project Card">
         <CardFocusDemo cards={cards} />
+        <CardSamples slug="recovryai" />
       </Section>
     </div>
   );

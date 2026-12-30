@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { pressSpring } from "@/config/motion";
+import { PRESSED_SCALE, pressSpring } from "@/config/motion";
 import { type IconButtonVariant, iconButtonStyles } from "./icon-button.styles";
 
 type SharedProps = {
@@ -13,7 +13,7 @@ type SharedProps = {
   variant?: IconButtonVariant;
 };
 
-const press = { whileTap: { scale: 0.92 }, transition: pressSpring };
+const press = { whileTap: { scale: PRESSED_SCALE }, transition: pressSpring };
 
 /** Round button around a single icon. */
 export function IconButton({
