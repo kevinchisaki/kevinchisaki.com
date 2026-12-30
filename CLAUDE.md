@@ -58,7 +58,7 @@ content/gated/      gitignored locally; production source is a private repo/stor
 
 ## Project cards
 - Each `content/work/<slug>.mdx` exports `metadata`: `title`, `blurb`, `badge`,
-  `kind`, `theme` (card text color), `position` and `gated`, plus optional `role`,
+  `kind`, `theme` (card text color), `position`, `gridPosition` and `gated`, plus optional `role`,
   `year` and `outcomes`. The filename is the slug. `src/lib/project-meta.ts`
   checks it, so a missing or invalid required field fails the build.
 - A card layers its poster, then the live shader once ready, then content. The
@@ -82,9 +82,13 @@ content/gated/      gitignored locally; production source is a private repo/stor
   counts down to the left, side quests count up to the right. Two cards can't share one.
 - One motion value holds the carousel's position, and each card derives its place
   from it (`ring.ts`, pure and tested). Move it with `useCarousel`; never clone cards.
-- Stack and Grid render the same seven elements, so shaders never restart.
+- `gridPosition` is a card's place in the grid, from 1. It differs from the timeline.
+- Stack and Grid render the same seven elements, so shaders never restart. The DOM
+  is reordered to match the view; the keys keep every card mounted.
+- A card fills its parent, which sets its size: 282×394 in the stack, 300px tall
+  and fluid in the grid.
 - Cards get `paused` while anything moves, which holds their hover effect.
-- Below 768px CSS lists the cards, whatever the saved view.
+- Below 768px CSS lists the cards in grid order, whatever the saved view.
 
 ## Gated access model
 - Kevin creates one code per company (`pnpm code:create "Acme" --projects a,b --days 60`).

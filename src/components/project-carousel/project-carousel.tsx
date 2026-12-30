@@ -13,7 +13,7 @@ import { CarouselControls } from "@/components/ui/carousel-controls";
 import { GridIcon, StackIcon } from "@/components/ui/icons";
 import { PageNavToggle } from "@/components/ui/page-nav-toggle";
 import { viewSwitchSpring } from "@/config/motion";
-import type { ProjectCardData } from "@/lib/project-meta";
+import { type ProjectCardData, toGridOrder } from "@/lib/project-meta";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { CarouselCard } from "./carousel-card";
 import { toIndex } from "./ring";
@@ -47,6 +47,9 @@ export function ProjectCarousel({
   const [view, setView] = useViewPreference();
   const inStack = view === "stack";
   const active = inStack && hasRoom;
+  // The DOM follows what is on screen, so Tab and screen readers do too. Keys
+  // keep each card mounted through the move, and its shader running.
+  const ordered = active ? cards : toGridOrder(cards);
 
   const start = cards.findIndex((card) => card.position === 0);
   const { position, moving, focused, announced, step, focusCard, panHandlers } =
@@ -137,27 +140,31 @@ export function ProjectCarousel({
               dragged.current = true;
               panHandlers?.onPanStart();
             }}
-            className={`flex flex-col items-center gap-8 ${
+            className={`flex flex-col gap-4 ${
               inStack
-                ? "md:relative md:block md:h-110.5 md:touch-pan-y md:select-none"
-                : "md:grid md:grid-cols-[repeat(2,auto)] md:justify-center lg:grid-cols-[repeat(3,auto)] xl:grid-cols-[repeat(4,auto)]"
+                ? "max-md:px-4 md:relative md:block md:h-110.5 md:touch-pan-y md:select-none"
+                : "mx-auto w-full max-w-grid px-4 md:grid md:grid-cols-2 xl:px-0"
             }`}
           >
-            {cards.map((card, index) => (
-              <CarouselCard
-                key={card.slug}
-                card={card}
-                index={index}
-                count={cards.length}
-                focused={index === focused}
-                view={view}
-                position={position}
-                spread={spread}
-                inMotion={inMotion}
-                switchTransition={switchTransition}
-                onSelect={active ? () => focusCard(index) : undefined}
-              />
-            ))}
+            {ordered.map((card, order) => {
+              const index = cards.indexOf(card);
+              return (
+                <CarouselCard
+                  key={card.slug}
+                  card={card}
+                  index={index}
+                  order={order}
+                  count={cards.length}
+                  focused={index === focused}
+                  view={view}
+                  position={position}
+                  spread={spread}
+                  inMotion={inMotion}
+                  switchTransition={switchTransition}
+                  onSelect={active ? () => focusCard(index) : undefined}
+                />
+              );
+            })}
           </motion.div>
         </div>
 

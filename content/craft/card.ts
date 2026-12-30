@@ -12,4 +12,5 @@ export const craftCard: ProjectCardData = {
   kind: "craft",
   theme: "light",
   position: 1,
+  gridPosition: 7,
 };

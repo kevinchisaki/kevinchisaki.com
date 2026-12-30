@@ -105,6 +105,7 @@
   /* Layout widths (max-w-measure, max-w-page) */
   --container-measure: 65ch;
   --container-page: 72rem;
+  --container-grid: 67.5rem; /* project grid */
 
   /* Motion — easings */
   --ease-*: initial;

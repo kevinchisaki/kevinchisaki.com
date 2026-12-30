@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseWorkMeta, toTimeline } from "./project-meta";
+import { parseWorkMeta, toGridOrder, toTimeline } from "./project-meta";
 
 const valid = {
   title: "Example",
@@ -8,6 +8,7 @@ const valid = {
   kind: "case-study",
   theme: "dark",
   position: 1,
+  gridPosition: 1,
   gated: true,
 };
 
@@ -54,5 +55,19 @@ describe("toTimeline", () => {
       { slug: "b", position: 0 },
     ];
     expect(() => toTimeline(cards)).toThrow("a and b both have position 0");
+  });
+});
+
+describe("toGridOrder", () => {
+  it("sorts by place in the grid and leaves the timeline alone", () => {
+    const timeline = [
+      { slug: "past", gridPosition: 2 },
+      { slug: "current", gridPosition: 1 },
+    ];
+    expect(toGridOrder(timeline).map((card) => card.slug)).toEqual([
+      "current",
+      "past",
+    ]);
+    expect(timeline[0].slug).toBe("past");
   });
 });

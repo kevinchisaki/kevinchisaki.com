@@ -17,7 +17,8 @@ type ProjectCardProps = {
 
 /**
  * One project as a single link. Artwork is layered poster, live shader, then
- * content, so there is always something behind the text.
+ * content, so there is always something behind the text. It fills its parent,
+ * which sets the size.
  *
  * `id` and `data-slug` are stable per project, for a future card-to-page
  * transition to hook into.
@@ -33,7 +34,7 @@ export function ProjectCard({ card, focused = false, paused }: ProjectCardProps)
       href={card.href}
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-blurb`}
-      className={`block h-98.5 w-70.5 shrink-0 rounded-xl ${
+      className={`@container block size-full rounded-xl ${
         card.theme === "dark" ? "text-zinc-950" : "text-fg"
       }`}
     >
@@ -41,7 +42,7 @@ export function ProjectCard({ card, focused = false, paused }: ProjectCardProps)
         face={!isCraft && <Artwork slug={card.slug} focused={focused} />}
         isDark={card.theme === "light"}
         paused={paused}
-        className={`flex flex-col justify-between p-6.5 ${isCraft ? "" : "shadow-card"}`}
+        className={`flex flex-col justify-between p-6.5 @md:p-8.5 ${isCraft ? "" : "shadow-card"}`}
       >
         <Raised by={16} className="flex items-center justify-between">
           {isCraft ? (
@@ -73,7 +74,7 @@ function Artwork({ slug, focused }: { slug: string; focused: boolean }) {
         src={`/cards/${slug}.webp`}
         alt=""
         fill
-        sizes="282px"
+        sizes="(min-width: 72rem) 532px, (min-width: 48rem) 50vw, 100vw"
         className="object-cover"
       />
       <CardShader slug={slug} focused={focused} />

@@ -106,7 +106,7 @@ export async function getEntry<C extends Collection>(
 export async function getProjectCards(): Promise<ProjectCardData[]> {
   const entries = await getEntries("work");
   const projects = entries.map(
-    ({ slug, title, blurb, badge, kind, theme, position }) => ({
+    ({ slug, title, blurb, badge, kind, theme, position, gridPosition }) => ({
       slug,
       href: `/work/${slug}`,
       title,
@@ -115,6 +115,7 @@ export async function getProjectCards(): Promise<ProjectCardData[]> {
       kind,
       theme,
       position,
+      gridPosition,
     }),
   );
   return toTimeline([...projects, craftCard]);
