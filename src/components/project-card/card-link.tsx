@@ -23,6 +23,9 @@ type CardLinkProps = Pick<
 
 /**
  * A card-sized link with a ring on hover and focus that shrinks under a press.
+ * `prefetch` loads the project's own page ahead of the click. The default only
+ * loads the shell that every project shares, which is empty.
+ *
  * Only the plate inside it scales. If the link did, a press near the edge would
  * end outside of it, and the browser would drop the click.
  */
@@ -43,6 +46,7 @@ export function CardLink({
   return (
     <MotionLink
       {...link}
+      prefetch
       onTapStart={() => setIsPressed(true)}
       onTap={() => setIsPressed(false)}
       onTapCancel={() => setIsPressed(false)}

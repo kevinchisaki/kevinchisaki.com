@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { after } from "next/server";
+import { after, connection } from "next/server";
 import { Suspense } from "react";
 import { LockedSection } from "@/components/access/locked-section";
 import { getAccess, logView } from "@/lib/access/access";
@@ -110,6 +110,9 @@ async function GatedBody({
     return <LockedSection slug={slug} initialError={initialError} />;
   }
 
+  // Home page cards prefetch this page. Wait for a real visit, so loading a
+  // project ahead of time never counts as a view.
+  await connection();
   after(() => logView(access, slug));
 
   const Body = await getGatedContent(slug);
