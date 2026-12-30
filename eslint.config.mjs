@@ -7,6 +7,7 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // DialKit is a development-only tuning tool. Keep it out of production
   // bundles: only dial-panel.tsx may import it, and only dev-tuning.tsx loads that.
+  // next.config.ts adds its save helper, which only runs with `next dev`.
   // Typefaces load only in src/styles/fonts.ts so a font swap is one file.
   {
     rules: {
@@ -17,7 +18,7 @@ const eslintConfig = defineConfig([
             {
               group: ["dialkit", "dialkit/*"],
               message:
-                "DialKit is development-only. Tune with useDialKit locally, save the values into code, and remove the import before committing.",
+                "DialKit is development-only. Add dials to src/components/site/dial-panel.tsx, which production never loads.",
             },
             {
               group: ["next/font", "next/font/*"],
@@ -30,7 +31,7 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ["src/components/site/dial-panel.tsx", "src/styles/fonts.ts"],
+    files: ["next.config.ts", "src/components/site/dial-panel.tsx", "src/styles/fonts.ts"],
     rules: { "no-restricted-imports": "off" },
   },
   // Override default ignores of eslint-config-next.

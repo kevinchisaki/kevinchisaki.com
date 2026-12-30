@@ -8,12 +8,9 @@ import { DialRoot, useDialKit } from "dialkit";
 import "dialkit/styles.css";
 import type { Transition } from "motion/react";
 import { useLayoutEffect } from "react";
-import { deckSpring } from "@/config/motion";
+import { deckSpring, swipeDials } from "@/config/motion";
 
-// A copy, because tuning writes to the original.
-const DIALS = { deckSpring: { ...deckSpring } };
-
-type Dialed = ReturnType<typeof useDialKit<typeof DIALS>>["deckSpring"];
+type Dialed = ReturnType<typeof useDialKit<typeof swipeDials>>["deckSpring"];
 
 function toTransition(dialed: Dialed): Transition {
   if (dialed.type === "easing") {
@@ -23,8 +20,8 @@ function toTransition(dialed: Dialed): Transition {
 }
 
 /**
- * Rewrites the shared preset in place. Motion reads it each time a swipe
- * ends, so the next one uses the new values without a render.
+ * Rewrites the preset in place. Motion reads it each time a swipe ends, so the
+ * next one uses the new values without a render.
  */
 function tune(dialed: Dialed) {
   const preset: Record<string, unknown> = deckSpring;
@@ -33,7 +30,7 @@ function tune(dialed: Dialed) {
 }
 
 export default function DialPanel() {
-  const { deckSpring: dialed } = useDialKit("Phone swipe", DIALS, {
+  const { deckSpring: dialed } = useDialKit("Phone swipe", swipeDials, {
     id: "phone-swipe",
     persist: true,
   });
