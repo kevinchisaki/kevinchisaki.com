@@ -62,7 +62,7 @@ export const pressSpring = {
 /** The DialKit panel's dials for a card's press. Saved the same way as `swipeDials`. */
 export const cardPressDials = {
   /** Value, then the slider's min, max and step. */
-  scale: [0.95, 0.8, 1, 0.005],
+  scale: [0.96, 0.8, 1, 0.005],
   spring: { type: "spring", visualDuration: 0.15, bounce: 0 },
 } satisfies {
   scale: [value: number, min: number, max: number, step: number];
