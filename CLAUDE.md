@@ -13,6 +13,8 @@ hiring manager is reading the source (they will be — this repo is public).
   valid access code see.
 - **Craft** — the playground: small interactive design-engineering experiments.
 - **About** — bio, contact, links.
+- **Colophon** (`/colophon`) — how the site is made; linked from the footer. Keep it
+  true when the stack changes.
 - **Writing** — later. MDX setup should make it a new folder, not a refactor.
 
 ## Stack
@@ -37,7 +39,7 @@ hiring manager is reading the source (they will be — this repo is public).
 
 ## Structure
 ```
-src/app/            routes (work, craft, about)
+src/app/            routes (work, craft, about, colophon)
 src/components/     shared UI (ui/ = primitives, site/ = layout pieces)
 src/styles/         tokens.css, fonts.ts (the only place typefaces load)
 src/components/project-card/  ProjectCard, its shader policy and per-project colors

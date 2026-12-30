@@ -13,7 +13,7 @@ const HOVER: Record<IconButtonVariant, string> = {
   solid: "bg-zinc-600!",
 };
 
-/** Every state of a variant as a static picture, to compare with Paper. */
+/** Every state of an icon button variant. */
 export function IconButtonSamples({
   variant,
   icon,
@@ -21,9 +21,27 @@ export function IconButtonSamples({
   variant: IconButtonVariant;
   icon: ReactNode;
 }) {
+  return (
+    <ControlSamples className={iconButtonStyles[variant]} hover={HOVER[variant]}>
+      {icon}
+    </ControlSamples>
+  );
+}
+
+/** Every state of a control as a static picture, to compare with Paper. */
+export function ControlSamples({
+  className,
+  hover,
+  children,
+}: {
+  className: string;
+  /** Classes that force the hover look. */
+  hover: string;
+  children: ReactNode;
+}) {
   const states = [
     { name: "Default", forced: "" },
-    { name: "Hover", forced: HOVER[variant] },
+    { name: "Hover", forced: hover },
     { name: "Pressed", forced: PRESSED },
     { name: "Focus visible", forced: FOCUS },
   ];
@@ -32,8 +50,8 @@ export function IconButtonSamples({
     <ul className="flex flex-wrap gap-12">
       {states.map(({ name, forced }) => (
         <li key={name} className="flex flex-col items-start gap-3">
-          <span aria-hidden className={`${iconButtonStyles[variant]} ${forced}`}>
-            {icon}
+          <span aria-hidden className={`${className} ${forced}`}>
+            {children}
           </span>
           <p className="text-mono text-fg-muted">{name}</p>
         </li>
