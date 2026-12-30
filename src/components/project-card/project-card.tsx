@@ -2,6 +2,7 @@ import type { MotionValue } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDiscIcon } from "@/components/ui/icons";
+import { keepPhrases } from "@/lib/keep-phrases";
 import type { ProjectCardData } from "@/lib/project-meta";
 import { CardShader } from "./card-shader";
 import { CardTilt, Raised } from "./card-tilt";
@@ -56,9 +57,9 @@ export function ProjectCard({ card, focused = false, paused }: ProjectCardProps)
           </h3>
           <p
             id={`${id}-blurb`}
-            className={`text-body ${isCraft ? "text-fg-muted" : ""}`}
+            className={`text-body text-pretty ${isCraft ? "text-fg-muted" : ""}`}
           >
-            {card.blurb}
+            {keepPhrases(card.blurb)}
           </p>
         </Raised>
       </CardTilt>
