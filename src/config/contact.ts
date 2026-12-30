@@ -1,10 +1,7 @@
-/*
- * PLACEHOLDERS: example.com stands in until Kevin supplies the real
- * addresses. Replace every value here before this reaches production.
- */
+/** The addresses behind the footer's contact buttons. */
 export const contact = {
-  email: "placeholder@example.com",
-  linkedin: "https://example.com/placeholder-linkedin",
-  github: "https://example.com/placeholder-github",
-  x: "https://example.com/placeholder-x",
+  email: "kevinchisaki@gmail.com",
+  linkedin: "https://www.linkedin.com/in/kevin-chisaki-91315359/",
+  github: "https://github.com/kevinchisaki",
+  x: "https://x.com/kevinchisaki",
 } as const;
