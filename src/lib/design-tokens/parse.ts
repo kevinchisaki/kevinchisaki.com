@@ -13,7 +13,7 @@ export type ColorToken = {
 };
 
 export type TypeToken = {
-  /** Role name, e.g. `title` (utility `text-title`). */
+  /** Role name, e.g. `mono-label` (utility `text-mono-label`). */
   role: string;
   sizePx: number;
   lineHeightPx: number;
@@ -62,7 +62,7 @@ export function colorTokens(declarations: Map<string, string>): ColorToken[] {
 
 export function typeTokens(declarations: Map<string, string>): TypeToken[] {
   return [...declarations]
-    .filter(([name]) => /^--text-[a-z]+$/.test(name))
+    .filter(([name]) => /^--text-[a-z]+(?:-[a-z]+)*$/.test(name))
     .map(([name, size]) => ({
       role: name.slice("--text-".length),
       sizePx: remToPx(size),

@@ -35,10 +35,18 @@ const TYPE_SAMPLES: Record<string, { className: string; sample: string; use: str
   },
   label: { className: "text-label", sample: "Work About", use: "Nav and controls" },
   mono: { className: "text-mono", sample: "2025-26 SIDE QUEST", use: "Years, tags, codes" },
+  "mono-label": {
+    className: "text-mono-label uppercase",
+    sample: "Get in touch with me:",
+    use: "Small headings",
+  },
+  "mono-tag": { className: "text-mono-tag uppercase", sample: "colophon.md", use: "Small pills" },
 };
 
 const FAMILY: Record<string, string> = {
   mono: "Roboto Mono",
+  "mono-label": "Roboto Mono",
+  "mono-tag": "Roboto Mono",
 };
 const SANS_FAMILY = "ATC Arquette";
 

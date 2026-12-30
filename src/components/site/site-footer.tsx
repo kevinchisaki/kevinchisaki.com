@@ -14,7 +14,7 @@ const SOCIALS = [
 export function SiteFooter() {
   return (
     <footer className="flex flex-col items-center gap-5 px-6 py-12">
-      <h2 className="text-mono uppercase">Get in touch with me:</h2>
+      <h2 className="text-mono-label uppercase">Get in touch with me:</h2>
       <ul className="flex gap-6">
         <li>
           <CopyEmailButton email={contact.email} />
