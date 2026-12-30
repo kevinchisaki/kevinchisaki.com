@@ -136,7 +136,8 @@ If a task would break any of these, stop and ask.
   If a design needs a style the roles don't cover, ask before adding a role.
 - Every interactive element works by keyboard, has visible focus, correct roles/labels.
 - Respect `prefers-reduced-motion` in every animation.
-- Springs come from `src/config/motion.ts`; never write one inline.
+- Springs come from `src/config/motion.ts`; never write one inline. The phone deck's
+  is tuned live in the DialKit panel (`pnpm dev` only), which saves to `swipeDials`.
 - Server Components by default; add `"use client"` only where interaction needs it.
 - Small, focused components. No new dependencies without saying why.
 - Craft experiments are self-contained in their own route folder and lazy-loaded.

@@ -15,11 +15,17 @@ export const carouselSpring = {
   bounce: 0.25,
 } as const satisfies Transition;
 
+/**
+ * What the DialKit panel tunes. Its Save button writes to this object, so keep
+ * plain values here. `pnpm dev` only; see src/components/site/dial-panel.tsx.
+ */
+export const swipeDials = {
+  deckSpring: { type: "spring", visualDuration: 0.2, bounce: 0.1 },
+} as const satisfies Record<string, Transition>;
+
 /** The same moves in the deck on phones, where a swipe deals one card. */
 export const deckSpring = {
-  type: "spring",
-  visualDuration: 0.25,
-  bounce: 0.25,
+  ...swipeDials.deckSpring,
 } as const satisfies Transition;
 
 /** The focused card growing as it takes the center. */

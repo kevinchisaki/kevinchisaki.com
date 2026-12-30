@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createMDX from "@next/mdx";
+import { withDialKit } from "dialkit/next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -33,4 +34,5 @@ const withMDX = createMDX({
   // remark/rehype plugins go here as strings (Turbopack can't take functions).
 });
 
-export default withMDX(nextConfig);
+// Lets the DialKit panel save values to the code. Only runs with `next dev`.
+export default withDialKit(withMDX(nextConfig));

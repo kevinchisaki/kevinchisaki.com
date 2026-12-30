@@ -7,9 +7,8 @@ import dynamic from "next/dynamic";
  *
  * The NODE_ENV check is inlined at build time, so in production the dynamic
  * import is dead code and neither DialKit's JS nor its CSS reaches a bundle.
- * ESLint blocks importing "dialkit" anywhere else, so components can't pull
- * it into production either: tune with useDialKit, save the values, then
- * remove the hook before committing.
+ * ESLint blocks importing "dialkit" in components, so they can't pull it into
+ * production either. Its Save button writes to src/config/motion.ts.
  */
 const DialPanel =
   process.env.NODE_ENV === "development"
