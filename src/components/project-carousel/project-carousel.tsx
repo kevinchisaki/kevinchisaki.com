@@ -178,7 +178,8 @@ export function ProjectCarousel({
             <div className="max-md:hidden">
               <CarouselControls
                 count={cards.length}
-                current={toIndex(focused - start, cards.length)}
+                // In timeline order, so the dots move the way the cards do.
+                current={focused}
                 onPrevious={() => step(-1)}
                 onNext={() => step(1)}
               />

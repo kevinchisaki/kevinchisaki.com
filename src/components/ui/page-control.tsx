@@ -2,7 +2,7 @@ import { PageDots } from "./page-dots";
 
 type PageControlProps = {
   count: number;
-  /** The dot to mark, counted from the slide the carousel starts on. */
+  /** The dot to mark, counted from the left. */
   current: number;
   onPrevious: () => void;
   onNext: () => void;
