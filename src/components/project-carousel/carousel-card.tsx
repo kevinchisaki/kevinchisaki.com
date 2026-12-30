@@ -13,7 +13,10 @@ const FOCUSED_SCALE = 316 / 282;
 
 type CarouselCardProps = {
   card: ProjectCardData;
+  /** Place on the timeline. */
   index: number;
+  /** Place on screen from 0: the timeline's or the grid's. */
+  order: number;
   count: number;
   focused: boolean;
   view: ProjectView;
@@ -35,6 +38,7 @@ type CarouselCardProps = {
 export function CarouselCard({
   card,
   index,
+  order,
   count,
   focused,
   view,
@@ -71,14 +75,18 @@ export function CarouselCard({
       transition={{ layout: switchTransition }}
       role="group"
       aria-roledescription="slide"
-      aria-label={`${index + 1} of ${count}`}
+      aria-label={`${order + 1} of ${count}`}
       onClickCapture={handleClick}
       onFocus={handleFocus}
       // Centers the resting card in a stage as tall as the focused one. All
       // seven boxes overlap there, so only the cards inside take the pointer.
-      className={
-        view === "stack" ? "pointer-events-none md:absolute md:top-6 md:left-1/2 md:-ml-35.25" : ""
-      }
+      className={`h-75 w-full ${
+        view === "stack"
+          ? "pointer-events-none md:absolute md:top-6 md:left-1/2 md:-ml-35.25 md:h-98.5 md:w-70.5"
+          : card.kind === "craft"
+            ? "md:col-span-2"
+            : ""
+      }`}
     >
       <motion.div
         initial={false}
@@ -86,7 +94,7 @@ export function CarouselCard({
         transition={cardScaleSpring}
         style={{ x, y, opacity }}
         // Small screens list the cards, before and after hydration.
-        className="pointer-events-auto max-md:transform-none! max-md:opacity-100!"
+        className="pointer-events-auto size-full max-md:transform-none! max-md:opacity-100!"
       >
         <ProjectCard card={card} focused={focused} paused={inMotion} />
       </motion.div>

@@ -13,6 +13,8 @@ export type WorkMeta = {
    * down to the left and side quests count up to the right.
    */
   position: number;
+  /** Place in the grid and the small-screen list, counted from 1. */
+  gridPosition: number;
   /** True when the case study has an access-checked body. */
   gated: boolean;
   role?: string;
@@ -32,6 +34,7 @@ export type ProjectCardData = {
   kind: WorkMeta["kind"] | "craft";
   theme: CardTheme;
   position: number;
+  gridPosition: number;
 };
 
 const isText = (value: unknown) => typeof value === "string" && value !== "";
@@ -47,6 +50,7 @@ const REQUIRED: Record<string, (value: unknown) => boolean> = {
   kind: oneOf("case-study", "side-quest"),
   theme: oneOf("light", "dark"),
   position: Number.isInteger,
+  gridPosition: Number.isInteger,
   gated: (value) => typeof value === "boolean",
 };
 
@@ -83,4 +87,11 @@ export function toTimeline<Card extends Positioned>(
     }
   });
   return sorted;
+}
+
+/** Cards in reading order for the grid. */
+export function toGridOrder<Card extends { gridPosition: number }>(
+  cards: readonly Card[],
+): Card[] {
+  return cards.toSorted((a, b) => a.gridPosition - b.gridPosition);
 }

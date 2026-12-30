@@ -54,7 +54,7 @@ export function CardFocusDemo({ cards }: { cards: ProjectCardData[] }) {
           <li
             key={card.slug}
             // Clears the sticky bar when a step scrolls the card into view.
-            className="scroll-mt-52"
+            className="h-98.5 w-70.5 scroll-mt-52"
             onClickCapture={(event) => focusBeforeOpening(event, i)}
           >
             <ProjectCard card={card} focused={i === index} />
