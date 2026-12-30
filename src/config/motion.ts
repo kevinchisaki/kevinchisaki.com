@@ -15,6 +15,13 @@ export const carouselSpring = {
   bounce: 0.25,
 } as const satisfies Transition;
 
+/** The same moves in the deck on phones, where a swipe deals one card. */
+export const deckSpring = {
+  type: "spring",
+  visualDuration: 0.25,
+  bounce: 0.25,
+} as const satisfies Transition;
+
 /** The focused card growing as it takes the center. */
 export const cardScaleSpring = {
   type: "spring",

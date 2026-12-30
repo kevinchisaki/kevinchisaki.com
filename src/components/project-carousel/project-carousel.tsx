@@ -14,7 +14,7 @@ import { CarouselControls } from "@/components/ui/carousel-controls";
 import { GridIcon, StackIcon } from "@/components/ui/icons";
 import { PageControl } from "@/components/ui/page-control";
 import { PageNavToggle } from "@/components/ui/page-nav-toggle";
-import { viewSwitchSpring } from "@/config/motion";
+import { carouselSpring, deckSpring, viewSwitchSpring } from "@/config/motion";
 import { type ProjectCardData, toGridOrder } from "@/lib/project-meta";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { CarouselCard } from "./carousel-card";
@@ -74,6 +74,7 @@ export function ProjectCarousel({
   } = useCarousel({
     count: cards.length,
     feel: hasRoom ? RING_SWIPE : DECK_SWIPE,
+    spring: hasRoom ? carouselSpring : deckSpring,
     active: inStack,
     stageRef,
   });
