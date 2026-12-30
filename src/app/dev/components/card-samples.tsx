@@ -1,21 +1,26 @@
 import Image from "next/image";
 import { cardRingStyles } from "@/components/project-card/card-ring.styles";
+import { cardPress } from "@/config/motion";
 
 /* Hover, press and focus can't be held open for review, so force them here. */
 const STATES = [
-  { name: "Default", plate: "", ring: "" },
-  { name: "Hover", plate: "", ring: "opacity-100!" },
-  { name: "Pressed", plate: "scale-92", ring: "opacity-100!" },
-  { name: "Focus visible", plate: "", ring: "border-focus! opacity-100!" },
+  { name: "Default", ring: "" },
+  { name: "Hover", ring: "opacity-100!" },
+  { name: "Pressed", scale: cardPress.scale, ring: "opacity-100!" },
+  { name: "Focus visible", ring: "border-focus! opacity-100!" },
 ];
 
 /** Every state of a project card as a static picture, to compare with Paper. */
 export function CardSamples({ slug }: { slug: string }) {
   return (
     <ul className="flex flex-wrap gap-12">
-      {STATES.map(({ name, plate, ring }) => (
+      {STATES.map(({ name, scale, ring }) => (
         <li key={name} className="flex flex-col gap-6">
-          <div aria-hidden className={`relative h-98.5 w-70.5 rounded-xl shadow-card ${plate}`}>
+          <div
+            aria-hidden
+            style={{ scale }}
+            className="relative h-98.5 w-70.5 rounded-xl shadow-card"
+          >
             <span className={`${cardRingStyles} ${ring}`} />
             <Image
               src={`/cards/${slug}.webp`}
