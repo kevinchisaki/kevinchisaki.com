@@ -75,6 +75,8 @@ content/gated/      gitignored locally; production source is a private repo/stor
 - On hover a card gets a ring, 8px away or 6px in the grid, and blue on keyboard focus.
   Under a press it shrinks (`card-link.tsx`). The link never transforms; only the plate
   inside it does, or a press near the edge would lose its click.
+- Cards prefetch their full project page, so it opens at once. The gated body isn't part
+  of that; it loads after the click.
 - RecovryAI's `lightAngle` follows the mouse. Re-exporting overwrites it; add it back.
 - `src/config/shaders.ts` is the only place to set the rendering mode and pixel
   ratio cap. The cap needs `shaders` 5.2.1 or later.
@@ -110,6 +112,7 @@ content/gated/      gitignored locally; production source is a private repo/stor
 - `getAccess()` verifies the cookie AND re-reads the code from Redis on every
   request, so `pnpm code:revoke` and expiry take effect immediately.
 - Each gated render for a valid session logs a view (deduped per code, project, day).
+  Prefetches never count: `connection()` holds the log until a real visit.
 
 ## Hard rules: gated / NDA content
 1. Never commit gated case-study content, images, or client names that are
